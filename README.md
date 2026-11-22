@@ -1,17 +1,5 @@
-# namgimeopsi
+# 앱프로그래밍 기말 프로젝트
 
-A new Flutter project.
+lib -> screens -> recipe(민형), report shopping(준환)
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+각각 폴더안 README.ME 확인 하단에 디자인 가이드, ai 에이전트 프롬프트 확인(디자인 통일화 하기 위해서 만들었음)
