@@ -10,8 +10,8 @@
 | 담당 | 기능 | 화면 | 파일 위치 |
 |---|---|---|---|
 | A | 냉장고 관리 (완료) | ③ 냉장고 목록, ④ 재료 등록·수정 | `lib/screens/fridge_list_page.dart`, `ingredient_form_page.dart` |
-| B | 레시피 추천 | ⑤ 레시피 추천 목록, ⑥ 레시피 상세 | `lib/screens/recipe_*.dart` (새로 만듦) |
-| C | 장보기 & 리포트 | ⑦ 장보기 목록, ⑧ 월간 리포트 | `lib/screens/shopping_*.dart`, `report_*.dart` (새로 만듦) |
+| B | 레시피 추천 | ⑤ 레시피 추천 목록, ⑥ 레시피 상세 | `lib/screens/recipe/` 폴더 (비어 있음, 안의 README.md 참고) |
+| C | 장보기 & 리포트 | ⑦ 장보기 목록, ⑧ 월간 리포트 | `lib/screens/shopping/`, `lib/screens/report/` 폴더 (비어 있음, 안의 README.md 참고) |
 
 ## 폴더 구조
 ```
@@ -21,7 +21,10 @@ lib/
   services/ingredient_store.dart  재료 목록 저장/불러오기 (shared_preferences, 키 'ingredients')
   theme/app_theme.dart            공통 색 AppColors, 여백 AppSpacing, 모서리 AppRadius, buildAppTheme()
   widgets/common_widgets.dart     공통 위젯 ItemCard, StatusBadge(BadgeTone), EmptyState, PrimaryButton, SectionTitle
-  screens/                        각자 화면 파일
+  screens/                        화면 파일 (A의 냉장고 화면 2개는 바로 아래)
+    recipe/                       B: 레시피 추천 화면
+    shopping/                     C: 장보기 화면
+    report/                       C: 월간 리포트 화면
 test/                             테스트 (flutter test)
 ```
 
@@ -50,7 +53,7 @@ test/                             테스트 (flutter test)
 ## 작업 순서
 1. 이 파일과 `디자인_가이드.md`, 위 공통 파일, 참고 예시인 `lib/screens/fridge_list_page.dart`를 먼저 읽는다.
 2. 구현 계획(만들 파일, 화면 구성, 사용할 위젯·기술)을 먼저 보여 주고 확인을 받은 뒤 코드를 쓴다.
-3. 기능마다 `test/`에 테스트를 함께 만든다 (예: `test/recipe_test.dart`).
+3. 기능마다 `test/` 아래 자기 폴더에 테스트를 함께 만든다 (예: `test/recipe/recipe_test.dart`).
 4. 끝나면 아래 세 명령을 실행해 모두 통과하는지 확인하고 결과를 보고한다.
    ```
    dart format lib test

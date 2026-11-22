@@ -40,6 +40,7 @@
 - 필요한 재료를 '있음 / 없음'으로 나눠 보여 주고, 조리 순서를 보여 준다.
 - '요리 완료'(PrimaryButton)를 누르면 Dialog로 확인한 뒤, 사용한 재료를 copyWith(status: IngredientStatus.eaten)으로 바꿔 전체 목록을 저장하고 SnackBar로 알려 준다.
 
+파일은 모두 lib/screens/recipe/ 폴더 안에 만들고(폴더 안 README.md 참고), 테스트는 test/recipe/ 폴더에 만들어 줘.
 하단 탭 연결은 lib/main.dart의 _pages에서 '레시피' 자리 한 줄만 바꿔 줘.
 
 진행 방식:
@@ -75,6 +76,7 @@
 - MediaQuery로 화면 크기에 맞춰 반응형으로 만든다.
 - 기록이 없으면 EmptyState를 쓴다.
 
+장보기 파일은 lib/screens/shopping/, 리포트 파일은 lib/screens/report/ 폴더 안에 만들고(각 폴더 README.md 참고), 테스트는 test/shopping/, test/report/ 폴더에 만들어 줘.
 하단 탭 연결은 lib/main.dart의 _pages에서 '장보기', '리포트' 자리만 바꿔 줘.
 
 진행 방식:
