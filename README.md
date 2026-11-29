@@ -36,6 +36,9 @@ lib -> screens -> recipe(민형), report shopping(준환)
 - common_widgets.dart (카드 부제목 색 지정 추가)
 - 중복 파일 지우고 장보기 테스트는 test/shopping/으로 옮김
 
+추가 수정필요할것 같은 문제
+요리 완료하면 계란 10개가 한 번에 다 없어짐 쓴 개수만 빠지는게 좋을 듯
+
 [기능]
 - 구매하기
   전: 이름만 냉장고로 넘김
