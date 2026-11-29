@@ -27,18 +27,6 @@
 - 월간 리포트 화면은 아직 없음 (준환)
 - 고치면 좋을 것: 요리 완료하면 계란 10개가 한 번에 다 없어짐. 쓴 개수만 빠지는 게 좋을 듯
 
-### 준환: 테스트도 같이 고치기
-
-장보기를 Provider로 바꾸면 아래 4개 파일은 감싸야 통과함:
-`bulk_entry_test`, `shopping_delete_test`, `shopping_purchase_test`, `shopping_warning_test`
-(예시: `test/fridge_screens_test.dart`)
-
-```dart
-ChangeNotifierProvider(
-  create: (_) => FridgeModel()..load(),
-  child: MaterialApp(home: ...),
-)
-```
 
 ## 장보기에서 바뀐 것 (2026-11-29)
 
