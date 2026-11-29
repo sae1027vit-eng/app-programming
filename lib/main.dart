@@ -45,9 +45,13 @@ class _HomePageState extends State<HomePage> {
   /// (장보기·레시피에서 재료가 바뀌어도 냉장고 탭에 바로 보이도록)
   int _fridgeRefresh = 0;
 
+  /// 레시피 탭을 다시 누를 때마다 1씩 올려서, 냉장고 재료를 새로 읽게 한다.
+  int _recipeRefresh = 0;
+
   void _selectTab(int i) {
     setState(() {
       if (i == 0 && _index != 0) _fridgeRefresh++;
+      if (i == 1 && _index != 1) _recipeRefresh++;
       _index = i;
     });
   }
@@ -56,7 +60,16 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       FridgeListPage(refreshToken: _fridgeRefresh),
-      const _ComingSoon(title: '레시피 추천', owner: 'B'),
+      // TODO(민형 수정 후): recipe_list_page.dart에 refreshToken이 생기면
+      // 🔴 아래 [삭제] 한 줄을 지우고, 🟢 [주석 풀기] 한 줄의 // 를 지운다.
+
+      // 🔴🔴🔴 [삭제] 임시 코드 ▼▼▼
+      RecipeListPage(key: ValueKey(_recipeRefresh)),
+      // 🔴🔴🔴 [삭제] 여기까지 ▲▲▲
+
+      // 🟢🟢🟢 [주석 풀기] ▼▼▼
+      // RecipeListPage(refreshToken: _recipeRefresh),
+      // 🟢🟢🟢 [주석 풀기] 여기까지 ▲▲▲
       const ShoppingListPage(),
       const _ComingSoon(title: '월간 리포트', owner: 'C'),
     ];

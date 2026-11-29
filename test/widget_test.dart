@@ -12,6 +12,6 @@ void main() {
 
     await tester.tap(find.text('레시피'));
     await tester.pumpAndSettle();
-    expect(find.text('팀원 B가 구현할 화면입니다'), findsOneWidget);
+    expect(find.text('냉장고 재료로 만들 수 있는 요리'), findsOneWidget);
   });
 }
