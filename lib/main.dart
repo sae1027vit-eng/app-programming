@@ -4,6 +4,7 @@ import 'package:namgimeopsi/screens/fridge_list_page.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
 import 'package:namgimeopsi/screens/recipe/recipe_list_page.dart';
+
 void main() {
   runApp(const NamgimeopsiApp());
 }
@@ -41,7 +42,7 @@ class _HomePageState extends State<HomePage> {
 
   static const _pages = <Widget>[
     FridgeListPage(),
-    _ComingSoon(title: '레시피 추천', owner: 'B'),
+    RecipeListPage(),
     _ComingSoon(title: '장보기', owner: 'C'),
     _ComingSoon(title: '월간 리포트', owner: 'C'),
   ];
