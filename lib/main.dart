@@ -66,16 +66,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       const FridgeListPage(),
-      // TODO(민형 수정 후): recipe_list_page.dart에 refreshToken이 생기면
-      // 🔴 아래 [삭제] 한 줄을 지우고, 🟢 [주석 풀기] 한 줄의 // 를 지운다.
-
-      // 🔴🔴🔴 [삭제] 임시 코드 ▼▼▼
       RecipeListPage(key: ValueKey(_recipeRefresh)),
-      // 🔴🔴🔴 [삭제] 여기까지 ▲▲▲
-
-      // 🟢🟢🟢 [주석 풀기] ▼▼▼
-      // RecipeListPage(refreshToken: _recipeRefresh),
-      // 🟢🟢🟢 [주석 풀기] 여기까지 ▲▲▲
       const ShoppingListPage(),
       const _ComingSoon(title: '월간 리포트', owner: 'C'),
     ];

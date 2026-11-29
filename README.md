@@ -52,26 +52,8 @@ lib -> screens -> recipe(민형), report shopping(준환)
   지금: 냉장고 탭 누르면 바로 보임
 
 화면B
-- 레시피 탭 연결함 (main.dart 67줄, 지금은 임시 갱신 코드)
-  나중에 바꿀 코드는 71줄에 주석으로 있음
-
-
-레시피 탭이 냉장고 바뀌어도 갱신이 안 됨
-recipe_list_page.dart를 수정해야할듯
-
-1. 번호를 받을 수 있게 만들기
-   이름은 refreshToken, 안 주면 0
-
-2. 부모가 값을 바꿔서 넘기면 불리는 State 함수가 있음
-   (검색: didUpdateWidget)
-
-3. 번호가 달라졌으면 냉장고 다시 읽기
-   읽는 함수는 네 코드에 이미 있음
-
-fridge_list_page.dart에 똑같이 있을 거임
-
-main.dart는 지금 바꾸면 오류나서
-임시 코드 넣고 바꿀 코드는 주석으로 표시해둠
+- 레시피 탭 연결함 (main.dart에 임시 갱신 코드 있음)
+- 레시피 갱신은 Provider로 바꾸기 (맨 아래 "Provider 구현" 참고)
 
 - recipe_data.dart 2번째 줄 import 필요없어서 지움
 - recipe_detail_page.dart 151번째 줄 중괄호 {} 필요없다고 떠서 지움
@@ -169,4 +151,4 @@ shopping_list.dart: 냉장고 이름 읽기, 중복 경고, 구매 저장, 빨�
 
 예시는 fridge_list_page.dart
 
-쉽게 찾는법 ctrl+F 누르고 Provider 입력
+쉽게 찾는법 Ctrl+Shift+F 누르고 [Provider 입력 (모든 파일에서 검색)
