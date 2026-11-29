@@ -128,7 +128,7 @@ test 폴더설명
 - recipe/recipe_tab_refresh_test (1개)
   냉장고 바꾸고 레시피 탭 가면 갱신되는지
 
-
+----------------------------------------------------------
 bulk_entry_page.dart 
 장 본 재료 여러 개를 한 화면에서 입력하는 신청서
 
@@ -159,3 +159,10 @@ bulk_entry_page.dart
 
 뒤로 가기 누르면
 아무것도 저장 안 하고 장보기에 그대로 남음
+
+--------------------------------------------------
+Provider 구현해야 하는 위치 각 코드에 표시
+
+recipe_detail_page.dart
+recipe_list_page.dart
+shopping_list.dart

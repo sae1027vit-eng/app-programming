@@ -24,6 +24,8 @@ class RecipeListPage extends StatefulWidget {
 }
 
 class _RecipeListPageState extends State<RecipeListPage> {
+  // 🔵 [Provider ①/③] _all, _loading 대신 FridgeModel의 items, loading 쓰기
+  //    예시: fridge_list_page.dart의 _buildList
   List<Ingredient> _all = const [];
   bool _loading = true;
 
@@ -33,6 +35,7 @@ class _RecipeListPageState extends State<RecipeListPage> {
     _load();
   }
 
+  // 🔵 [Provider ②/③] 모델을 읽으면 이 _load 함수와 initState 호출은 필요 없음
   Future<void> _load() async {
     final items = await widget.store.load();
     if (!mounted) return;
@@ -61,6 +64,7 @@ class _RecipeListPageState extends State<RecipeListPage> {
     );
     if (completed != true || !mounted) return;
 
+    // 🔵 [Provider ③/③] 다시 읽지 않아도 모델이 알려 줌 (스낵바만 남기기)
     await _load();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

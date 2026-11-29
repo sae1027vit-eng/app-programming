@@ -23,6 +23,7 @@ class RecipeDetailPage extends StatefulWidget {
 }
 
 class _RecipeDetailPageState extends State<RecipeDetailPage> {
+  // 🔵 [Provider ①/③] _all, _loading 대신 FridgeModel에서 읽기
   List<Ingredient> _all = const [];
   bool _loading = true;
   bool _saving = false;
@@ -39,6 +40,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     _load();
   }
 
+  // 🔵 [Provider ②/③] 모델을 읽으면 이 _load 함수는 필요 없음
   Future<void> _load() async {
     final items = await widget.store.load();
     if (!mounted) return;
@@ -81,6 +83,8 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     setState(() => _saving = true);
     final updated = consumeRecipeIngredients(_all, match);
     try {
+      // 🔵 [Provider ③/③] 모델의 upsertAll로 저장 (try/catch는 지금처럼 유지)
+      //    await 전에 모델을 변수에 담고 listen: false 쓰기
       await widget.store.save(updated);
       if (!mounted) return;
       Navigator.of(context).pop(true);

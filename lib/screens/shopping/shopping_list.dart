@@ -30,6 +30,8 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
   final _focus = FocusNode();
 
   List<ShoppingItem> _items = [];
+  // 🔵 [Provider ①/⑤] 냉장고 이름을 따로 들고 있지 않고 FridgeModel에서 읽기
+  //    예시: fridge_list_page.dart의 _buildList
   Set<String> _fridge = {};
   bool _loading = true;
 
@@ -48,6 +50,7 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     super.dispose();
   }
 
+  // 🔵 [Provider ②/⑤] 여기서는 장보기 목록만 읽기 (냉장고는 모델이 읽어 둠)
   Future<void> _reload() async {
     final items = await _store.load();
     final fridge = await _store.fridgeNames();
@@ -75,6 +78,7 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     }
 
     // 냉장고 목록은 다른 탭에서 바뀔 수 있으니 추가 직전에 다시 읽는다.
+    // 🔵 [Provider ③/⑤] 중복 경고도 모델의 재료로 판단 (버튼 안에서는 listen: false)
     _fridge = await _store.fridgeNames();
     if (!mounted) return;
     if (_fridge.contains(key)) {
@@ -194,6 +198,8 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     final saved = await _enterDetails(bought);
     if (saved == null || saved.isEmpty || !mounted) return;
 
+    // 🔵 [Provider ④/⑤] 모델의 upsertAll로 저장하고 try/catch로 실패 알리기
+    //    실패하면 장보기 목록에서 지우지 않기
     await _store.addIngredients(saved);
     final fridge = await _store.fridgeNames();
     if (!mounted) return;
@@ -337,6 +343,7 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
       itemCount: _items.length,
       itemBuilder: (context, i) {
         final item = _items[i];
+        // 🔵 [Provider ⑤/⑤] build에서 모델을 읽으면 빨간 문구가 자동 갱신됨
         final inFridge = _inFridge(item.name);
         return Dismissible(
           key: ObjectKey(item),
