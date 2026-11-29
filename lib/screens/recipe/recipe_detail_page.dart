@@ -148,7 +148,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
               tone: _toneFor(item.freshness(today)),
             ),
           ),
-      SectionTitle('없는 재료 (${unavailableCount})'),
+      SectionTitle('없는 재료 ($unavailableCount)'),
       if (unavailableCount == 0)
         Text(
           '필요한 재료를 모두 냉장고에서 찾았어요.',

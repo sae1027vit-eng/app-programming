@@ -1,5 +1,5 @@
 import 'package:namgimeopsi/models/ingredient.dart';
-import 'package:namgimeopsi/widgets/common_widgets.dart';
+
 
 /// 앱에 기본으로 넣어 두는 간단한 자취 요리 레시피.
 class Recipe {
