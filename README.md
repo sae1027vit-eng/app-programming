@@ -6,6 +6,15 @@
 
 ## 해야 할 것: Provider 적용
 
+### 작업 순서
+1. 표시 번호 순서대로 바꾸기 (한 파일은 전부 바꾼 뒤 확인. 중간에는 에러가 날 수 있음)
+2. `flutter test` 통과 확인
+3. `[Provider` 표시 주석 삭제 → push
+
+- 깃허브 웹에서 파일 업로드 금지 (다른 사람 수정이 덮어써짐)
+
+### 바꿀 곳
+
 **Ctrl+Shift+F → `[Provider` 검색**하면 바꿀 곳이 나옴. 예시는 `fridge_list_page.dart`
 
 | 담당 | 파일 | 할 일 |
@@ -17,6 +26,19 @@
 - 레시피 탭 갱신은 지금 `main.dart`의 임시 코드로 됨
 - 월간 리포트 화면은 아직 없음 (준환)
 - 고치면 좋을 것: 요리 완료하면 계란 10개가 한 번에 다 없어짐. 쓴 개수만 빠지는 게 좋을 듯
+
+### 준환: 테스트도 같이 고치기
+
+장보기를 Provider로 바꾸면 아래 4개 파일은 감싸야 통과함:
+`bulk_entry_test`, `shopping_delete_test`, `shopping_purchase_test`, `shopping_warning_test`
+(예시: `test/fridge_screens_test.dart`)
+
+```dart
+ChangeNotifierProvider(
+  create: (_) => FridgeModel()..load(),
+  child: MaterialApp(home: ...),
+)
+```
 
 ## 장보기에서 바뀐 것 (2026-11-29)
 
