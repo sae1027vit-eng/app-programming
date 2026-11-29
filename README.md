@@ -163,6 +163,10 @@ bulk_entry_page.dart
 --------------------------------------------------
 Provider 구현해야 하는 위치 각 코드에 표시
 
-recipe_detail_page.dart
-recipe_list_page.dart
-shopping_list.dart
+recipe_detail_page.dart: 모델에서 읽기, 요리 완료 저장(3곳)
+recipe_list_page.dart: 모델에서 읽기, _load 제거(3곳)
+shopping_list.dart: 냉장고 이름 읽기, 중복 경고, 구매 저장, 빨간 문구(5곳)
+
+예시는 fridge_list_page.dart
+
+쉽게 찾는법 ctrl+F 누르고 Provider 입력
