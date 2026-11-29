@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:namgimeopsi/screens/fridge_list_page.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
-
+import 'package:namgimeopsi/screens/recipe/recipe_list_page.dart';
 void main() {
   runApp(const NamgimeopsiApp());
 }
