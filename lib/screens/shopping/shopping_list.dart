@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'shopping_store.dart';
+import 'package:namgimeopsi/models/ingredient.dart';
+import 'package:namgimeopsi/screens/ingredient_form_page.dart';
+import 'package:namgimeopsi/screens/shopping/bulk_entry_page.dart';
+import 'package:namgimeopsi/screens/shopping/shopping_store.dart';
+import 'package:namgimeopsi/theme/app_theme.dart';
+import 'package:namgimeopsi/widgets/common_widgets.dart';
 
 /// 7. 장보기 목록
 ///
@@ -18,6 +23,8 @@ class ShoppingListPage extends StatefulWidget {
 }
 
 class _ShoppingListPageState extends State<ShoppingListPage> {
+  static const _dialogButton = Size(0, 48);
+
   late final ShoppingStore _store = widget.store ?? ShoppingStore();
   final _controller = TextEditingController();
   final _focus = FocusNode();
@@ -90,17 +97,36 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
         icon: const Icon(Icons.warning_amber_rounded),
         title: const Text('냉장고에 이미 있어요'),
         content: Text('\'$name\'은(는) 냉장고에 이미 있어요.\n그래도 장보기 목록에 추가할까요?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('취소'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('그래도 추가'),
-          ),
-        ],
+        actions: [_buildDialogButtons(context, no: '취소', yes: '그래도 추가')],
       ),
+    );
+  }
+
+  /// 확인 창의 두 버튼을 반씩 나눠 나란히 놓는다.
+  /// 테마의 버튼은 가로를 꽉 채우므로 최소 너비를 풀어 준다.
+  Widget _buildDialogButtons(
+    BuildContext context, {
+    required String no,
+    required String yes,
+  }) {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(minimumSize: _dialogButton),
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(no),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.s),
+        Expanded(
+          child: FilledButton(
+            style: FilledButton.styleFrom(minimumSize: _dialogButton),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(yes),
+          ),
+        ),
+      ],
     );
   }
 
@@ -109,40 +135,94 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     await _persist();
   }
 
-  Future<void> _delete(ShoppingItem item) async {
-    final index = _items.indexOf(item);
-    setState(() => _items.removeAt(index));
-    await _persist();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('\'${item.name}\' 삭제됨'),
-          action: SnackBarAction(
-            label: '되돌리기',
-            onPressed: () async {
-              setState(
-                () => _items.insert(index.clamp(0, _items.length), item),
-              );
-              await _persist();
-            },
-          ),
-        ),
-      );
+  /// '예'를 누르면 true. '아니요'나 바깥을 누르면 삭제하지 않는다.
+  Future<bool> _confirmDelete(String message) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('삭제할까요?'),
+        content: Text(message),
+        actions: [_buildDialogButtons(context, no: '아니요', yes: '예')],
+      ),
+    );
+    return ok ?? false;
   }
 
+  Future<bool> _confirmDeleteItem(ShoppingItem item) =>
+      _confirmDelete('\'${item.name}\'을(를) 장보기 목록에서 삭제해요.');
+
+  Future<void> _askAndDelete(ShoppingItem item) async {
+    final ok = await _confirmDeleteItem(item);
+    if (!ok || !mounted) return;
+    await _delete(item);
+  }
+
+  Future<void> _delete(ShoppingItem item) async {
+    setState(() => _items.remove(item));
+    _showSnack('\'${item.name}\' 삭제했어요.');
+    await _persist();
+  }
+
+  Future<void> _deleteChecked() async {
+    final targets = _items.where((e) => e.checked).toList();
+    if (targets.isEmpty) return;
+    final ok = await _confirmDelete('선택한 ${targets.length}개를 장보기 목록에서 삭제해요.');
+    if (!ok || !mounted) return;
+    setState(() => _items.removeWhere(targets.contains));
+    _showSnack('${targets.length}개를 삭제했어요.');
+    await _persist();
+  }
+
+  /// 모두 체크되어 있으면 전부 풀고, 아니면 전부 체크한다.
+  Future<void> _toggleAll() async {
+    final checkAll = _checkedCount != _items.length;
+    setState(() {
+      for (final item in _items) {
+        item.checked = checkAll;
+      }
+    });
+    await _persist();
+  }
+
+  /// 체크한 재료의 카테고리·수량·유통기한을 입력받아 냉장고로 옮긴다.
+  /// 1개면 A의 재료 등록 화면, 2개 이상이면 일괄 입력 화면을 연다.
+  /// 뒤로 가기로 취소하면 장보기 목록에 그대로 남는다.
   Future<void> _purchase() async {
     final bought = _items.where((e) => e.checked).toList();
     if (bought.isEmpty) return;
-    await _store.addToFridge(bought.map((e) => e.name));
+
+    final saved = await _enterDetails(bought);
+    if (saved == null || saved.isEmpty || !mounted) return;
+
+    await _store.addIngredients(saved);
     final fridge = await _store.fridgeNames();
+    if (!mounted) return;
     setState(() {
-      _items.removeWhere((e) => e.checked);
+      _items.removeWhere(bought.contains);
       _fridge = fridge;
     });
     await _persist();
-    _showSnack('${bought.length}개를 냉장고에 넣었어요.');
+    _showSnack('${saved.length}개를 냉장고에 넣었어요.');
+  }
+
+  /// 입력을 마친 재료 목록. 취소하면 null.
+  Future<List<Ingredient>?> _enterDetails(List<ShoppingItem> bought) async {
+    if (bought.length > 1) {
+      return Navigator.push<List<Ingredient>>(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              BulkEntryPage(names: bought.map((e) => e.name).toList()),
+        ),
+      );
+    }
+    final result = await Navigator.push<Ingredient>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => IngredientFormPage(initialName: bought.single.name),
+      ),
+    );
+    return result == null ? null : [result];
   }
 
   void _showSnack(String message) {
@@ -160,7 +240,10 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.m,
+              vertical: AppSpacing.s,
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -171,8 +254,7 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _add(),
                     decoration: const InputDecoration(
-                      hintText: '살 자재를 입력하세요',
-                      border: OutlineInputBorder(),
+                      hintText: '살 재료를 입력하세요',
                       isDense: true,
                     ),
                   ),
@@ -187,6 +269,7 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
               ],
             ),
           ),
+          if (_items.isNotEmpty) _buildSelectionBar(),
           Expanded(child: _buildList(scheme)),
         ],
       ),
@@ -209,19 +292,49 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     );
   }
 
+  /// 목록 위의 '전체 선택'과 '선택 삭제' 줄.
+  Widget _buildSelectionBar() {
+    final checked = _checkedCount;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
+      child: Row(
+        children: [
+          Checkbox(
+            key: const Key('shopping_select_all'),
+            tristate: true,
+            value: checked == 0
+                ? false
+                : (checked == _items.length ? true : null),
+            onChanged: (_) => _toggleAll(),
+          ),
+          Expanded(
+            child: Text(
+              '전체 선택 ($checked/${_items.length})',
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          TextButton.icon(
+            key: const Key('shopping_delete_selected'),
+            onPressed: checked == 0 ? null : _deleteChecked,
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('선택 삭제'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildList(ColorScheme scheme) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_items.isEmpty) {
-      return Center(
-        child: Text(
-          '장보기 목록이 비어 있어요',
-          style: TextStyle(color: scheme.onSurfaceVariant),
-        ),
+      return const EmptyState(
+        message: '장보기 목록이 비어 있어요',
+        icon: Icons.shopping_cart_outlined,
       );
     }
-    return ListView.separated(
+    return ListView.builder(
+      padding: AppSpacing.page,
       itemCount: _items.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
         final item = _items[i];
         final inFridge = _inFridge(item.name);
@@ -231,31 +344,25 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
           background: Container(
             color: scheme.errorContainer,
             alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(right: 20),
+            padding: const EdgeInsets.only(right: AppSpacing.l),
             child: Icon(Icons.delete_outline, color: scheme.onErrorContainer),
           ),
+          confirmDismiss: (_) => _confirmDeleteItem(item),
           onDismissed: (_) => _delete(item),
-          child: CheckboxListTile(
-            controlAffinity: ListTileControlAffinity.leading,
-            value: item.checked,
-            onChanged: (v) => _toggle(item, v),
-            title: Text(
-              item.name,
-              style: item.checked
-                  ? TextStyle(
-                      decoration: TextDecoration.lineThrough,
-                      color: scheme.onSurfaceVariant,
-                    )
-                  : null,
+          child: ItemCard(
+            leading: Checkbox(
+              value: item.checked,
+              onChanged: (v) => _toggle(item, v),
             ),
-            subtitle: inFridge
-                ? Text('냉장고에 이미 있음', style: TextStyle(color: scheme.error))
-                : null,
-            secondary: IconButton(
+            title: item.name,
+            subtitle: inFridge ? '냉장고에 이미 있음' : null,
+            subtitleColor: scheme.error,
+            trailing: IconButton(
               tooltip: '삭제',
               icon: const Icon(Icons.delete_outline),
-              onPressed: () => _delete(item),
+              onPressed: () => _askAndDelete(item),
             ),
+            onTap: () => _toggle(item, !item.checked),
           ),
         );
       },

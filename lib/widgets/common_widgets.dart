@@ -41,6 +41,7 @@ class ItemCard extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleColor,
     this.leading,
     this.trailing,
     this.onTap,
@@ -48,6 +49,9 @@ class ItemCard extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// 부제목을 강조할 때만 지정한다. 없으면 테마 기본색.
+  final Color? subtitleColor;
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -63,7 +67,9 @@ class ItemCard extends StatelessWidget {
         ),
         leading: leading,
         title: Text(title),
-        subtitle: subtitleText == null ? null : Text(subtitleText),
+        subtitle: subtitleText == null
+            ? null
+            : Text(subtitleText, style: TextStyle(color: subtitleColor)),
         trailing: trailing,
         onTap: onTap,
       ),

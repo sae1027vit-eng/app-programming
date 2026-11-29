@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:namgimeopsi/models/ingredient.dart';
+import 'package:namgimeopsi/services/ingredient_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 장보기 목록의 한 항목.
@@ -26,11 +28,18 @@ class ShoppingItem {
 
 /// 장보기 목록 저장소.
 ///
-/// 장보기 목록은 [shoppingKey]에 따로 저장하고, 냉장고 자재는 공통
-/// [ingredientsKey]를 읽기/추가만 한다(기존 항목은 건드리지 않음).
+/// 장보기 목록은 [shoppingKey]에 따로 저장하고,
+/// 냉장고 재료는 공통 [IngredientStore]로만 읽고 쓴다.
 class ShoppingStore {
+  ShoppingStore({this.fridge = const IngredientStore()});
+
   static const shoppingKey = 'shopping_items';
-  static const ingredientsKey = 'ingredients';
+
+  /// 새로 산 재료의 기본 유통기한 (냉장고 탭에서 수정 가능)
+  static const defaultShelfDays = 7;
+
+  /// 냉장고 재료 저장소 (A의 공통 저장소)
+  final IngredientStore fridge;
 
   static String normalize(String name) =>
       name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '');
@@ -58,51 +67,52 @@ class ShoppingStore {
     );
   }
 
-  /// 냉장고에 있는 자재 이름 목록 (정규화된 이름).
-  ///
-  /// 'ingredients' 값은 문자열 목록 또는 `{'name': ...}` 맵 목록 모두 허용한다.
+  /// 지금 냉장고에 있는 재료 이름 (정규화된 이름).
+  /// 다 먹음·버림 처리한 재료는 빼고 센다.
   Future<Set<String>> fridgeNames() async {
-    final list = await _readIngredients();
-    return list.map(_nameOf).whereType<String>().map(normalize).toSet();
+    final items = await fridge.load();
+    return items
+        .where((e) => e.status == IngredientStatus.inFridge)
+        .map((e) => normalize(e.name))
+        .toSet();
   }
 
-  /// 구매한 자재를 냉장고('ingredients')에 추가한다.
-  /// 이미 있는 이름은 다시 넣지 않는다. 기존 항목의 형태(문자열/맵)를 따른다.
+  /// 재료 등록 화면에서 입력을 마친 재료들을 냉장고에 추가한다.
+  /// 기존 재료(다 먹음·버림 기록 포함)를 지우지 않도록 전체 목록을 저장한다.
+  Future<void> addIngredients(List<Ingredient> items) async {
+    if (items.isEmpty) return;
+    final current = await fridge.load();
+    await fridge.save([...current, ...items]);
+  }
+
+  /// 구매한 재료를 냉장고에 Ingredient로 추가한다.
+  /// 이미 냉장고에 있는 이름은 다시 넣지 않는다.
   Future<void> addToFridge(Iterable<String> names) async {
-    final prefs = await SharedPreferences.getInstance();
-    final list = await _readIngredients();
-    final existing = list
-        .map(_nameOf)
-        .whereType<String>()
-        .map(normalize)
+    final current = await fridge.load();
+    final existing = current
+        .where((e) => e.status == IngredientStatus.inFridge)
+        .map((e) => normalize(e.name))
         .toSet();
-    final useStrings = list.isNotEmpty && list.every((e) => e is String);
-    final now = DateTime.now().toIso8601String();
-    for (final name in names) {
+
+    final now = DateTime.now();
+    final added = <Ingredient>[];
+    var seq = 0;
+    for (final raw in names) {
+      final name = raw.trim();
       final key = normalize(name);
       if (key.isEmpty || !existing.add(key)) continue;
-      list.add(
-        useStrings ? name.trim() : {'name': name.trim(), 'addedAt': now},
+      added.add(
+        Ingredient(
+          id: '${now.microsecondsSinceEpoch}_${seq++}',
+          name: name,
+          category: IngredientCategory.etc,
+          quantity: 1,
+          expiry: now.add(const Duration(days: defaultShelfDays)),
+        ),
       );
     }
-    await prefs.setString(ingredientsKey, jsonEncode(list));
-  }
-
-  Future<List<dynamic>> _readIngredients() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(ingredientsKey);
-    if (raw == null || raw.isEmpty) return [];
-    try {
-      final decoded = jsonDecode(raw);
-      return decoded is List ? List<dynamic>.from(decoded) : [];
-    } on FormatException {
-      return [];
-    }
-  }
-
-  static String? _nameOf(dynamic e) {
-    if (e is String) return e;
-    if (e is Map && e['name'] is String) return e['name'] as String;
-    return null;
+    if (added.isEmpty) return;
+    // 기존 재료(다 먹음·버림 기록 포함)를 지우지 않도록 전체 목록을 저장한다.
+    await fridge.save([...current, ...added]);
   }
 }

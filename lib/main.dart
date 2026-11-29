@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:namgimeopsi/screens/fridge_list_page.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
+import 'package:namgimeopsi/screens/shopping/shopping_list.dart';
 
 void main() {
   runApp(const NamgimeopsiApp());
@@ -39,20 +40,31 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _index = 0;
 
-  static const _pages = <Widget>[
-    FridgeListPage(),
-    _ComingSoon(title: '레시피 추천', owner: 'B'),
-    _ComingSoon(title: '장보기', owner: 'C'),
-    _ComingSoon(title: '월간 리포트', owner: 'C'),
-  ];
+  /// 냉장고 탭을 다시 누를 때마다 1씩 올려서, 냉장고 목록을 새로 불러오게 한다.
+  /// (장보기·레시피에서 재료가 바뀌어도 냉장고 탭에 바로 보이도록)
+  int _fridgeRefresh = 0;
+
+  void _selectTab(int i) {
+    setState(() {
+      if (i == 0 && _index != 0) _fridgeRefresh++;
+      _index = i;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final pages = <Widget>[
+      FridgeListPage(refreshToken: _fridgeRefresh),
+      const _ComingSoon(title: '레시피 추천', owner: 'B'),
+      const ShoppingListPage(),
+      const _ComingSoon(title: '월간 리포트', owner: 'C'),
+    ];
+
     return Scaffold(
-      body: IndexedStack(index: _index, children: _pages),
+      body: IndexedStack(index: _index, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: _selectTab,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.kitchen), label: '냉장고'),
           NavigationDestination(icon: Icon(Icons.menu_book), label: '레시피'),

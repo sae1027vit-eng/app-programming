@@ -12,9 +12,14 @@ class FridgeListPage extends StatefulWidget {
     super.key,
     this.store = const IngredientStore(),
     this.today = DateTime.now,
+    this.refreshToken = 0,
   });
 
   final IngredientStore store;
+
+  /// 이 값이 바뀌면 저장된 재료 목록을 다시 불러온다.
+  /// 하단 탭에서 냉장고 탭으로 돌아올 때 main.dart가 올려 준다.
+  final int refreshToken;
 
   /// 오늘 날짜를 돌려주는 함수. 테스트에서 날짜를 고정할 때 바꿔 넣는다.
   final DateTime Function() today;
@@ -32,6 +37,12 @@ class _FridgeListPageState extends State<FridgeListPage> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant FridgeListPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken) _load();
   }
 
   Future<void> _load() async {

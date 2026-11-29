@@ -9,11 +9,15 @@ class IngredientFormPage extends StatefulWidget {
   const IngredientFormPage({
     super.key,
     this.initial,
+    this.initialName,
     this.today = DateTime.now,
   });
 
   /// null이면 새 재료 등록, 값이 있으면 그 재료를 수정한다.
   final Ingredient? initial;
+
+  /// 새 재료 등록일 때 이름 칸에 미리 넣을 값 (예: 장보기에서 산 재료 이름)
+  final String? initialName;
   final DateTime Function() today;
 
   @override
@@ -40,7 +44,9 @@ class _IngredientFormPageState extends State<IngredientFormPage> {
   void initState() {
     super.initState();
     final initial = widget.initial;
-    _nameController = TextEditingController(text: initial?.name ?? '');
+    _nameController = TextEditingController(
+      text: initial?.name ?? widget.initialName ?? '',
+    );
     _quantityController = TextEditingController(
       text: '${initial?.quantity ?? 1}',
     );
