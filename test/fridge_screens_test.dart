@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
+import 'package:namgimeopsi/providers/fridge_model.dart';
 import 'package:namgimeopsi/screens/fridge_list_page.dart';
 import 'package:namgimeopsi/services/ingredient_store.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final today = DateTime(2026, 11, 22);
@@ -17,7 +19,10 @@ Future<void> openFridge(WidgetTester tester, List<Ingredient> items) async {
     'ingredients': jsonEncode(items.map((e) => e.toJson()).toList()),
   });
   await tester.pumpWidget(
-    MaterialApp(home: FridgeListPage(today: () => today)),
+    ChangeNotifierProvider(
+      create: (_) => FridgeModel()..load(),
+      child: MaterialApp(home: FridgeListPage(today: () => today)),
+    ),
   );
   await tester.pumpAndSettle();
 }

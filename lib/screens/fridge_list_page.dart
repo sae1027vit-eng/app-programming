@@ -1,25 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
+import 'package:namgimeopsi/providers/fridge_model.dart';
 import 'package:namgimeopsi/screens/ingredient_form_page.dart';
-import 'package:namgimeopsi/services/ingredient_store.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
+import 'package:provider/provider.dart';
 
 /// ③ 냉장고 목록 화면 (담당: A)
 /// 유통기한이 가까운 순으로 재료를 보여 주고, 임박·만료 재료를 색으로 강조한다.
 class FridgeListPage extends StatefulWidget {
-  const FridgeListPage({
-    super.key,
-    this.store = const IngredientStore(),
-    this.today = DateTime.now,
-    this.refreshToken = 0,
-  });
-
-  final IngredientStore store;
-
-  /// 이 값이 바뀌면 저장된 재료 목록을 다시 불러온다.
-  /// 하단 탭에서 냉장고 탭으로 돌아올 때 main.dart가 올려 준다.
-  final int refreshToken;
+  const FridgeListPage({super.key, this.today = DateTime.now});
 
   /// 오늘 날짜를 돌려주는 함수. 테스트에서 날짜를 고정할 때 바꿔 넣는다.
   final DateTime Function() today;
@@ -29,33 +19,11 @@ class FridgeListPage extends StatefulWidget {
 }
 
 class _FridgeListPageState extends State<FridgeListPage> {
-  List<Ingredient> _all = const [];
   IngredientCategory? _filter; // null이면 전체
-  bool _loading = true;
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  @override
-  void didUpdateWidget(covariant FridgeListPage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.refreshToken != widget.refreshToken) _load();
-  }
-
-  Future<void> _load() async {
-    final items = await widget.store.load();
-    if (!mounted) return;
-    setState(() {
-      _all = items;
-      _loading = false;
-    });
-  }
-
-  List<Ingredient> get _visible => sortByExpiry(
-    _all
+  /// 냉장고에 있는 재료 중 선택한 카테고리만 유통기한 순으로.
+  List<Ingredient> _visible(List<Ingredient> all) => sortByExpiry(
+    all
         .where((e) => e.status == IngredientStatus.inFridge)
         .where((e) => _filter == null || e.category == _filter)
         .toList(),
@@ -72,15 +40,19 @@ class _FridgeListPageState extends State<FridgeListPage> {
     );
     if (result == null || !mounted) return;
 
-    final exists = _all.any((e) => e.id == result.id);
-    final updated = exists
-        ? _all.map((e) => e.id == result.id ? result : e).toList()
-        : [..._all, result];
-    setState(() => _all = List.unmodifiable(updated));
-    await widget.store.save(_all);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(_messageFor(result, isNew: !exists))),
+    final fridge = Provider.of<FridgeModel>(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    final isNew = !fridge.items.any((e) => e.id == result.id);
+    try {
+      await fridge.upsert(result);
+    } on Exception {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('저장에 실패했어요. 다시 시도해 주세요.')),
+      );
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(_messageFor(result, isNew: isNew))),
     );
   }
 
@@ -115,8 +87,18 @@ class _FridgeListPageState extends State<FridgeListPage> {
   }
 
   Widget _buildList() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    final items = _visible;
+    // 재료가 바뀌면(notifyListeners) 이 화면이 다시 그려진다.
+    final fridge = Provider.of<FridgeModel>(context);
+    if (fridge.loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (fridge.loadFailed) {
+      return const EmptyState(
+        message: '재료를 불러오지 못했어요.\n냉장고 탭을 다시 눌러 주세요.',
+        icon: Icons.error_outline,
+      );
+    }
+    final items = _visible(fridge.items);
     if (items.isEmpty) {
       return const EmptyState(
         message: '냉장고가 비어 있어요.\n+ 버튼으로 재료를 등록해 보세요.',

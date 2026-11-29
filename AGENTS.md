@@ -19,6 +19,7 @@ lib/
   main.dart                       앱 시작, 하단 탭 4개 (_pages에 각자 화면 연결)
   models/ingredient.dart          공통 재료 모델 (Ingredient, IngredientCategory, IngredientStatus)
   services/ingredient_store.dart  재료 목록 저장/불러오기 (shared_preferences, 키 'ingredients')
+  providers/fridge_model.dart     냉장고 상태 공유 (FridgeModel, ChangeNotifierProvider)
   theme/app_theme.dart            공통 색 AppColors, 여백 AppSpacing, 모서리 AppRadius, buildAppTheme()
   widgets/common_widgets.dart     공통 위젯 ItemCard, StatusBadge(BadgeTone), EmptyState, PrimaryButton, SectionTitle
   screens/                        화면 파일 (A의 냉장고 화면 2개는 바로 아래)
@@ -42,9 +43,12 @@ test/                             테스트 (flutter test)
    - 냉장고에 있는 재료: `status == IngredientStatus.inFridge`
    - 다 먹음/버림 기록은 지우지 않고 `copyWith(status: IngredientStatus.eaten / discarded)`로 바꿔 저장한다 (리포트가 이 기록을 사용).
    - 저장: `await const IngredientStore().save(전체목록)` — 목록 일부만 저장하면 다른 재료가 지워지므로 항상 전체 목록을 저장한다.
+   - Provider를 쓰는 화면: `FridgeModel.items`로 읽고 `FridgeModel.upsert(재료)`나 `upsertAll(재료 목록)`으로 저장한다. 저장 실패는 `try`/`catch`로 알려 준다.
+     (냉장고 화면은 적용됨. 레시피·장보기는 아직 위의 직접 저장 방식)
 4. **수업에서 배운 기술 위주로 쓴다:** StatelessWidget/StatefulWidget과 setState, Navigator.push/pop(MaterialPageRoute),
    ListView.builder, TextField·FocusNode, Dialog·SnackBar, List·Set·Map, MediaQuery.
-   Provider·Riverpod·BLoC·GetX 같은 상태관리 패키지, Firebase, 새 패키지는 쓰지 않는다.
+   상태 공유는 수업(L16)에서 배운 `provider`의 `FridgeModel`만 쓴다 (`Provider.of<FridgeModel>(context)`, 콜백에서는 `listen: false`).
+   Riverpod·BLoC·GetX, Firebase, 그 밖의 새 패키지는 쓰지 않는다.
    꼭 필요하면 추가 전에 이유를 설명하고 허락을 받는다.
 5. **Dart 스타일:** `package:namgimeopsi/...` 형식으로 import, `final`/`const` 우선, 원본 객체를 직접 바꾸지 않고 `copyWith`로 새로 만든다,
    `await` 뒤에 context를 쓰기 전 `if (!mounted) return;`, 화면 파일 하나가 400줄을 넘으면 위젯을 나눈다.
