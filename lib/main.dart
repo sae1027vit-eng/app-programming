@@ -4,6 +4,7 @@ import 'package:namgimeopsi/screens/fridge_list_page.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
 import 'package:namgimeopsi/screens/shopping/shopping_list.dart';
+import 'package:namgimeopsi/screens/recipe/recipe_list_page.dart';
 
 void main() {
   runApp(const NamgimeopsiApp());
