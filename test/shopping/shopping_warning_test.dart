@@ -37,6 +37,29 @@ void main() {
     expect(warning.style?.color, theme.colorScheme.error);
   });
 
+  testWidgets('다 먹은 재료는 냉장고에 있다고 표시하지 않는다', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'ingredients': jsonEncode([
+        Ingredient(
+          id: '1',
+          name: '우유',
+          category: IngredientCategory.dairy,
+          quantity: 1,
+          expiry: DateTime(2026, 12, 10),
+          status: IngredientStatus.eaten,
+        ).toJson(),
+      ]),
+      'shopping_items': jsonEncode([
+        {'name': '우유', 'checked': false, 'addedAt': '2026-11-29T10:00:00.000'},
+      ]),
+    });
+    await tester.pumpWidget(shoppingApp(buildAppTheme()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('우유'), findsOneWidget);
+    expect(find.text('냉장고에 이미 있음'), findsNothing);
+  });
+
   testWidgets('중복 경고 창의 두 버튼은 같은 크기로 나란히 보인다', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;

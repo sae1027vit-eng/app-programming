@@ -161,19 +161,21 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     await _delete(item);
   }
 
-  Future<void> _delete(ShoppingItem item) async {
-    setState(() => _items.remove(item));
-    _showSnack('\'${item.name}\' 삭제했어요.');
-    await _persist();
-  }
+  Future<void> _delete(ShoppingItem item) =>
+      _remove([item], '\'${item.name}\' 삭제했어요.');
 
   Future<void> _deleteChecked() async {
     final targets = _items.where((e) => e.checked).toList();
     if (targets.isEmpty) return;
     final ok = await _confirmDelete('선택한 ${targets.length}개를 장보기 목록에서 삭제해요.');
     if (!ok || !mounted) return;
+    await _remove(targets, '${targets.length}개를 삭제했어요.');
+  }
+
+  /// 목록에서 지우고 알린 뒤 저장한다.
+  Future<void> _remove(List<ShoppingItem> targets, String message) async {
     setState(() => _items.removeWhere(targets.contains));
-    _showSnack('${targets.length}개를 삭제했어요.');
+    _showSnack(message);
     await _persist();
   }
 

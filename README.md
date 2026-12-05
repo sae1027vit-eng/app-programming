@@ -134,6 +134,8 @@
 | `test/recipe_test.dart` | 개수가 줄고 기록이 생기는지 테스트 |
 | `recipe_list_page.dart` | `FridgeModel`에서 재료 읽기 (예시: `shopping_list.dart`) |
 | `recipe_detail_page.dart` | `upsertAll`로 요리 완료 저장, 실패하면 알림. 안 쓰는 변수 `today` 경고 해결 |
+| `main.dart` | Provider 적용 후 `_recipeRefresh` 선언과 `_recipeRefresh++` 줄 지우기 |
+| `test/recipe/recipe_tab_refresh_test.dart` | 저장소 대신 `FridgeModel`로 저장하도록 고치기 (지금 실패 중) |
 
 
 리포트 계산
