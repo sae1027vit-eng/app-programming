@@ -15,10 +15,7 @@ import 'package:provider/provider.dart';
 /// - 냉장고에 이미 있는 자재를 추가하면 확인 경고
 /// - 체크한 자재를 '구매하기 → 냉장고'로 냉장고에 옮김
 class ShoppingListPage extends StatefulWidget {
-  const ShoppingListPage({super.key, this.store});
-
-  /// 테스트용 주입. 기본값은 [ShoppingStore].
-  final ShoppingStore? store;
+  const ShoppingListPage({super.key});
 
   @override
   State<ShoppingListPage> createState() => _ShoppingListPageState();
@@ -27,7 +24,7 @@ class ShoppingListPage extends StatefulWidget {
 class _ShoppingListPageState extends State<ShoppingListPage> {
   static const _dialogButton = Size(0, 48);
 
-  late final ShoppingStore _store = widget.store ?? ShoppingStore();
+  final _store = ShoppingStore();
   final _controller = TextEditingController();
   final _focus = FocusNode();
 
