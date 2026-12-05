@@ -24,8 +24,6 @@ class RecipeListPage extends StatefulWidget {
 }
 
 class _RecipeListPageState extends State<RecipeListPage> {
-  // 🔵 [Provider ①/③] _all, _loading 대신 FridgeModel의 items, loading 쓰기
-  //    예시: fridge_list_page.dart의 _buildList
   List<Ingredient> _all = const [];
   bool _loading = true;
 
@@ -35,7 +33,6 @@ class _RecipeListPageState extends State<RecipeListPage> {
     _load();
   }
 
-  // 🔵 [Provider ②/③] 모델을 읽으면 이 _load 함수와 initState 호출은 필요 없음
   Future<void> _load() async {
     final items = await widget.store.load();
     if (!mounted) return;
@@ -64,11 +61,10 @@ class _RecipeListPageState extends State<RecipeListPage> {
     );
     if (completed != true || !mounted) return;
 
-    // 🔵 [Provider ③/③] 다시 읽지 않아도 모델이 알려 줌 (스낵바만 남기기)
     await _load();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('요리 완료! 사용한 재료를 냉장고에서 차감했어요.')),
+      const SnackBar(content: Text('요리 완료! 사용한 만큼 재료 수량을 차감했어요.')),
     );
   }
 
@@ -77,7 +73,16 @@ class _RecipeListPageState extends State<RecipeListPage> {
     final recommendations = _recommendations;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('레시피 추천')),
+      appBar: AppBar(
+        title: const Text('레시피 추천'),
+        actions: [
+          IconButton(
+            tooltip: '재료 다시 불러오기',
+            onPressed: _loading ? null : _load,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -132,9 +137,9 @@ class _RecipeListPageState extends State<RecipeListPage> {
         final soonNames = match.soonIngredientNames;
         final subtitle = soonNames.isEmpty
             ? '매칭 ${match.matchPercent}% · '
-                  '${match.matchedIngredientCount}/${match.totalIngredientCount}개 보유'
+                  '${match.matchedIngredientCount}/${match.totalIngredientCount}종 보유'
             : '매칭 ${match.matchPercent}% · '
-                  '${match.matchedIngredientCount}/${match.totalIngredientCount}개 보유 · '
+                  '${match.matchedIngredientCount}/${match.totalIngredientCount}종 보유 · '
                   '임박: ${soonNames.join(', ')}';
 
         return ItemCard(

@@ -23,7 +23,6 @@ class RecipeDetailPage extends StatefulWidget {
 }
 
 class _RecipeDetailPageState extends State<RecipeDetailPage> {
-  // 🔵 [Provider ①/③] _all, _loading 대신 FridgeModel에서 읽기
   List<Ingredient> _all = const [];
   bool _loading = true;
   bool _saving = false;
@@ -40,7 +39,6 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     _load();
   }
 
-  // 🔵 [Provider ②/③] 모델을 읽으면 이 _load 함수는 필요 없음
   Future<void> _load() async {
     final items = await widget.store.load();
     if (!mounted) return;
@@ -52,14 +50,14 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
 
   Future<void> _completeCooking() async {
     final match = _match;
-    if (_saving || match.matchedIngredientCount == 0) return;
+    if (_saving || !match.hasUsableIngredients) return;
 
-    final hasUnavailableIngredients =
-        match.missingIngredients.isNotEmpty ||
-        match.expiredIngredients.isNotEmpty;
-    final message = hasUnavailableIngredients
-        ? '냉장고에 있는 재료만 다 먹음 처리합니다. 없는 재료와 유통기한이 지난 재료는 변경하지 않아요.'
-        : '이 레시피에 사용한 재료를 냉장고에서 다 먹음 처리할까요?';
+    final hasShortage = match.ingredientMatches.any(
+      (item) => item.shortageQuantity > 0,
+    );
+    final message = hasShortage
+        ? '요리에 필요한 양을 차감합니다. 수량이 부족한 재료는 냉장고에 있는 양까지만 차감하고, 남은 수량과 기존 재료 기록은 유지할게요.'
+        : '레시피에서 사용한 수량만 차감할게요. 일부 남은 재료는 냉장고 목록에 계속 표시됩니다.';
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -83,8 +81,6 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     setState(() => _saving = true);
     final updated = consumeRecipeIngredients(_all, match);
     try {
-      // 🔵 [Provider ③/③] 모델의 upsertAll로 저장 (try/catch는 지금처럼 유지)
-      //    await 전에 모델을 변수에 담고 listen: false 쓰기
       await widget.store.save(updated);
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -99,6 +95,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final match = _match;
     return Scaffold(
       appBar: AppBar(title: Text(widget.recipe.name)),
       body: _loading
@@ -108,17 +105,16 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
                 Expanded(
                   child: ListView(
                     padding: AppSpacing.page,
-                    children: _buildContent(context, _match),
+                    children: _buildContent(context, match),
                   ),
                 ),
                 SafeArea(
                   top: false,
                   child: Padding(
-                    padding: AppSpacing.page,
+                    padding: const EdgeInsets.all(AppSpacing.m),
                     child: PrimaryButton(
                       label: _saving ? '저장 중...' : '요리 완료',
-                      onPressed:
-                          _saving || _match.matchedIngredientCount == 0
+                      onPressed: _saving || !match.hasUsableIngredients
                           ? null
                           : _completeCooking,
                     ),
@@ -131,47 +127,59 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
 
   List<Widget> _buildContent(BuildContext context, RecipeMatch match) {
     final today = widget.today();
-    final unavailableCount =
-        match.missingIngredients.length + match.expiredIngredients.length;
+    final available = match.ingredientMatches
+        .where((item) => item.hasAvailable)
+        .toList();
+    final shortages = match.ingredientMatches
+        .where((item) => item.shortageQuantity > 0)
+        .toList();
 
     return [
       _RecipeSummary(match: match),
-      SectionTitle('냉장고에 있는 재료 (${match.availableIngredients.length})'),
-      if (match.availableIngredients.isEmpty)
+      SectionTitle('냉장고에 있는 재료 (${available.length})'),
+      if (available.isEmpty)
         Text(
           '현재 냉장고에서 사용할 수 있는 재료가 없어요.',
           style: Theme.of(context).textTheme.bodyMedium,
         )
       else
-        for (final item in match.availableIngredients)
+        for (final item in available)
           ItemCard(
-            title: item.name,
-            subtitle: '${item.category.label} · ${item.quantity}개',
+            title: item.requirement.name,
+            subtitle:
+                '사용 가능 ${item.stockQuantity}개 · '
+                '요리에서 ${item.availableQuantity}개 사용',
             trailing: StatusBadge(
-              label: item.dDayLabel(today),
-              tone: _toneFor(item.freshness(today)),
+              label: item.shortageQuantity > 0
+                  ? '일부 부족'
+                  : '사용 ${item.availableQuantity}개',
+              tone: item.shortageQuantity > 0
+                  ? BadgeTone.warn
+                  : BadgeTone.good,
             ),
           ),
-      SectionTitle('없는 재료 ($unavailableCount)'),
-      if (unavailableCount == 0)
+      SectionTitle('부족하거나 없는 재료 (${shortages.length})'),
+      if (shortages.isEmpty)
         Text(
-          '필요한 재료를 모두 냉장고에서 찾았어요.',
+          '레시피에 필요한 수량을 모두 가지고 있어요.',
           style: Theme.of(context).textTheme.bodyMedium,
         )
-      else ...[
-        for (final name in match.missingIngredients)
+      else
+        for (final item in shortages)
           ItemCard(
-            title: name,
-            subtitle: '냉장고에 등록된 재료가 없어요',
-            trailing: const StatusBadge(label: '없음', tone: BadgeTone.off),
+            title: item.requirement.name,
+            subtitle: _shortageDescription(item),
+            trailing: StatusBadge(
+              label: item.availableQuantity == 0 && item.expiredQuantity > 0
+                  ? '만료'
+                  : item.availableQuantity == 0
+                  ? '없음'
+                  : '부족 ${item.shortageQuantity}개',
+              tone: item.availableQuantity == 0
+                  ? BadgeTone.off
+                  : BadgeTone.warn,
+            ),
           ),
-        for (final name in match.expiredIngredients)
-          ItemCard(
-            title: name,
-            subtitle: '유통기한이 지난 재료는 사용하지 않아요',
-            trailing: const StatusBadge(label: '만료', tone: BadgeTone.off),
-          ),
-      ],
       SectionTitle('조리 순서'),
       for (var index = 0; index < widget.recipe.steps.length; index++)
         ItemCard(
@@ -182,6 +190,15 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
           ),
         ),
     ];
+  }
+
+  String _shortageDescription(RecipeIngredientMatch item) {
+    final description =
+        '필요 ${item.requirement.quantity}개 · '
+        '사용 가능 ${item.availableQuantity}개 · '
+        '부족 ${item.shortageQuantity}개';
+    if (item.expiredQuantity == 0) return description;
+    return '$description · 만료 ${item.expiredQuantity}개 제외';
   }
 }
 
@@ -204,7 +221,7 @@ class _RecipeSummary extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              '${match.matchedIngredientCount}/${match.totalIngredientCount}개 재료를 보유하고 있어요.',
+              '${match.matchedIngredientCount}/${match.totalIngredientCount}종의 재료가 냉장고에 있어요.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             if (match.usesSoonIngredient) ...[
@@ -220,9 +237,3 @@ class _RecipeSummary extends StatelessWidget {
     );
   }
 }
-
-BadgeTone _toneFor(Freshness freshness) => switch (freshness) {
-  Freshness.soon => BadgeTone.warn,
-  Freshness.expired => BadgeTone.off,
-  Freshness.fresh => BadgeTone.good,
-};

@@ -66,7 +66,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       const FridgeListPage(),
-      RecipeListPage(key: ValueKey(_recipeRefresh)),
+      const RecipeListPage(),
       const ShoppingListPage(),
       const _ComingSoon(title: '월간 리포트', owner: 'C'),
     ];
