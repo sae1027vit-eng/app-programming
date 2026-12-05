@@ -1,65 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
-import 'package:namgimeopsi/providers/recipe_cooking_provider.dart';
+import 'package:namgimeopsi/providers/fridge_model.dart';
 import 'package:namgimeopsi/screens/recipe/recipe_data.dart';
-import 'package:namgimeopsi/services/ingredient_store.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
 
 /// ⑥ 레시피 상세 화면 (담당: B)
 class RecipeDetailPage extends StatefulWidget {
-  const RecipeDetailPage({
-    super.key,
-    required this.recipe,
-    this.store = const IngredientStore(),
-    this.today = DateTime.now,
-  });
+  const RecipeDetailPage({super.key, required this.recipe});
 
   final Recipe recipe;
-  final IngredientStore store;
-  final DateTime Function() today;
 
   @override
   State<RecipeDetailPage> createState() => _RecipeDetailPageState();
 }
 
 class _RecipeDetailPageState extends State<RecipeDetailPage> {
-  List<Ingredient> _all = const [];
-  bool _loading = true;
+  bool _saving = false;
 
-  RecipeMatch get _match => matchRecipe(
+  RecipeMatch _matchFor(List<Ingredient> ingredients) => matchRecipe(
     recipe: widget.recipe,
-    ingredients: _all,
-    today: widget.today(),
+    ingredients: ingredients,
+    today: DateTime.now(),
   );
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final items = await widget.store.load();
-    if (!mounted) return;
-    setState(() {
-      _all = items;
-      _loading = false;
-    });
-  }
-
   Future<void> _completeCooking() async {
-    final match = _match;
-    final cooking = context.read<RecipeCookingProvider>();
-    if (cooking.isSaving || !match.hasUsableIngredients) return;
+    if (_saving) return;
+
+    final fridge = Provider.of<FridgeModel>(context, listen: false);
+    final match = _matchFor(fridge.items);
+    if (!match.hasUsableIngredients) return;
 
     final hasShortage = match.ingredientMatches.any(
       (item) => item.shortageQuantity > 0,
     );
     final message = hasShortage
-        ? '요리에 필요한 양을 차감합니다. 수량이 부족한 재료는 냉장고에 있는 양까지만 차감하고, 남은 수량과 기존 재료 기록은 유지할게요.'
-        : '레시피에서 사용한 수량만 차감할게요. 일부 남은 재료는 냉장고 목록에 계속 표시됩니다.';
+        ? '요리에 필요한 양을 차감합니다. 수량이 부족한 재료는 냉장고에 있는 양까지만 기록하고, 나머지 재료는 그대로 둡니다.'
+        : '레시피에서 사용한 수량만 다 먹음 기록으로 남깁니다. 일부 남은 재료는 냉장고 목록에 계속 표시됩니다.';
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -102,32 +80,41 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     );
     if (!mounted || confirmed != true) return;
 
-    final saved = await cooking.completeCooking(
-      allIngredients: _all,
-      match: match,
-    );
-    if (!mounted) return;
-
-    if (saved) {
+    setState(() => _saving = true);
+    try {
+      // 전체 갱신 목록을 넘겨야 기존 기록과 새 eaten 기록이 모두 보존된다.
+      final currentFridge = Provider.of<FridgeModel>(context, listen: false);
+      final currentMatch = _matchFor(currentFridge.items);
+      final updated = consumeRecipeIngredients(
+        currentFridge.items,
+        currentMatch,
+      );
+      await currentFridge.upsertAll(updated);
+      if (!mounted) return;
       Navigator.of(context).pop(true);
-      return;
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('저장에 실패했어요. 다시 시도해 주세요.')),
+      );
     }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(cooking.errorMessage ?? '저장에 실패했어요. 다시 시도해 주세요.'),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final match = _match;
-    final isSaving = context.watch<RecipeCookingProvider>().isSaving;
+    final fridge = Provider.of<FridgeModel>(context);
+    final match = _matchFor(fridge.items);
+
     return Scaffold(
       appBar: AppBar(title: Text(widget.recipe.name)),
-      body: _loading
+      body: fridge.loading
           ? const Center(child: CircularProgressIndicator())
+          : fridge.loadFailed
+          ? const EmptyState(
+              message: '재료를 불러오지 못했어요.\n냉장고 탭을 다시 눌러 주세요.',
+              icon: Icons.error_outline,
+            )
           : Column(
               children: [
                 Expanded(
@@ -141,8 +128,8 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.m),
                     child: PrimaryButton(
-                      label: isSaving ? '저장 중...' : '요리 완료',
-                      onPressed: isSaving || !match.hasUsableIngredients
+                      label: _saving ? '저장 중...' : '요리 완료',
+                      onPressed: _saving || !match.hasUsableIngredients
                           ? null
                           : _completeCooking,
                     ),
@@ -154,7 +141,6 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
   }
 
   List<Widget> _buildContent(BuildContext context, RecipeMatch match) {
-    final today = widget.today();
     final available = match.ingredientMatches
         .where((item) => item.hasAvailable)
         .toList();

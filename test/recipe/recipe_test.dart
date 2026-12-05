@@ -140,8 +140,36 @@ void main() {
     });
   });
 
+  group('Ingredient.finishedAt', () {
+    test('완료 시각을 JSON으로 저장하고 다시 읽는다', () {
+      final finishedAt = DateTime(2026, 11, 29, 18, 30);
+      final eaten = _ingredient(
+        'eaten-egg',
+        '계란',
+        DateTime(2026, 12, 20),
+        quantity: 2,
+        status: IngredientStatus.eaten,
+        finishedAt: finishedAt,
+      );
+
+      expect(Ingredient.fromJson(eaten.toJson()), eaten);
+    });
+
+    test('finishedAt이 없는 기존 JSON도 읽는다', () {
+      final legacyJson = _ingredient(
+        'old-egg',
+        '계란',
+        DateTime(2026, 12, 20),
+      ).toJson()..remove('finishedAt');
+
+      final restored = Ingredient.fromJson(legacyJson);
+
+      expect(restored.finishedAt, isNull);
+    });
+  });
+
   group('consumeRecipeIngredients', () {
-    test('사용한 양만 차감하고 남은 재료와 다른 기록은 보존한다', () {
+    test('일부만 사용하면 남은 양과 별도의 다 먹음 기록을 보존한다', () {
       const recipe = Recipe(
         id: 'egg-tofu',
         name: '계란두부 요리',
@@ -170,19 +198,32 @@ void main() {
         ingredients: all,
         today: today,
       );
+      final finishedAt = DateTime(2026, 11, 29, 18, 30);
 
-      final updated = consumeRecipeIngredients(all, match);
+      final updated = consumeRecipeIngredients(
+        all,
+        match,
+        finishedAt: finishedAt,
+      );
 
-      expect(updated, hasLength(all.length));
+      expect(updated, hasLength(all.length + 1));
+      expect(updated[0].id, egg.id);
       expect(updated[0].quantity, 2);
       expect(updated[0].status, IngredientStatus.inFridge);
-      expect(updated[1], onion);
-      expect(updated[2], oldRecord);
+      expect(updated[0].finishedAt, isNull);
+      expect(updated[1].id, isNot(egg.id));
+      expect(updated[1].name, egg.name);
+      expect(updated[1].quantity, 1);
+      expect(updated[1].status, IngredientStatus.eaten);
+      expect(updated[1].finishedAt, finishedAt);
+      expect(updated[2], onion);
+      expect(updated[3], oldRecord);
       expect(egg.quantity, 3);
       expect(egg.status, IngredientStatus.inFridge);
+      expect(egg.finishedAt, isNull);
     });
 
-    test('수량을 전부 사용하면 0개와 eaten 이력으로 남긴다', () {
+    test('전부 사용하면 0개가 아닌 사용량과 완료 시각을 eaten 기록에 남긴다', () {
       const recipe = Recipe(
         id: 'egg-dish',
         name: '계란 요리',
@@ -201,16 +242,24 @@ void main() {
         ingredients: all,
         today: today,
       );
+      final finishedAt = DateTime(2026, 11, 29, 19);
 
-      final updated = consumeRecipeIngredients(all, match);
+      final updated = consumeRecipeIngredients(
+        all,
+        match,
+        finishedAt: finishedAt,
+      );
 
-      expect(updated.single.quantity, 0);
+      expect(updated, hasLength(1));
+      expect(updated.single.quantity, 2);
       expect(updated.single.status, IngredientStatus.eaten);
+      expect(updated.single.finishedAt, finishedAt);
       expect(egg.quantity, 2);
       expect(egg.status, IngredientStatus.inFridge);
+      expect(egg.finishedAt, isNull);
     });
 
-    test('필요량보다 적어도 가지고 있는 수량만큼만 차감한다', () {
+    test('필요량보다 적으면 가지고 있는 양만큼 기록하고 부족량을 유지한다', () {
       const recipe = Recipe(
         id: 'two-eggs',
         name: '계란 요리',
@@ -229,11 +278,17 @@ void main() {
         ingredients: all,
         today: today,
       );
+      final finishedAt = DateTime(2026, 11, 29, 20);
 
-      final updated = consumeRecipeIngredients(all, match);
+      final updated = consumeRecipeIngredients(
+        all,
+        match,
+        finishedAt: finishedAt,
+      );
 
-      expect(updated.single.quantity, 0);
+      expect(updated.single.quantity, 1);
       expect(updated.single.status, IngredientStatus.eaten);
+      expect(updated.single.finishedAt, finishedAt);
       expect(match.ingredientMatches.single.shortageQuantity, 1);
     });
   });
@@ -245,6 +300,7 @@ Ingredient _ingredient(
   DateTime expiry, {
   int quantity = 1,
   IngredientStatus status = IngredientStatus.inFridge,
+  DateTime? finishedAt,
 }) {
   return Ingredient(
     id: id,
@@ -253,5 +309,6 @@ Ingredient _ingredient(
     quantity: quantity,
     expiry: expiry,
     status: status,
+    finishedAt: finishedAt,
   );
 }

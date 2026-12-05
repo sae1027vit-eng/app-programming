@@ -283,13 +283,16 @@ List<RecipeMatch> recommendRecipes({
   return List<RecipeMatch>.unmodifiable(recommendations);
 }
 
-/// 실제 사용한 양만큼 재료 수량을 차감한 전체 목록을 돌려준다.
-/// 일부 남으면 냉장고 상태를 유지하고, 전부 사용한 항목은 eaten 기록으로 남긴다.
+/// 사용한 수량만큼 다 먹음 기록을 만들고, 전체 재료 목록을 돌려준다.
+/// 일부 사용하면 원본은 남은 수량으로 냉장고에 두고, 별도 eaten 기록을 추가한다.
+/// 전부 사용하면 0개로 만들지 않고 사용량 그대로 eaten 기록으로 바꾼다.
 /// 원본 목록과 재료 객체는 직접 수정하지 않는다.
 List<Ingredient> consumeRecipeIngredients(
   List<Ingredient> allIngredients,
-  RecipeMatch match,
-) {
+  RecipeMatch match, {
+  DateTime? finishedAt,
+}) {
+  final completedAt = finishedAt ?? DateTime.now();
   final usedQuantityById = <String, int>{};
   for (final use in match.ingredientUses) {
     usedQuantityById.update(
@@ -299,20 +302,83 @@ List<Ingredient> consumeRecipeIngredients(
     );
   }
 
-  return List<Ingredient>.unmodifiable(
-    allIngredients.map((item) {
-      final usedQuantity = usedQuantityById[item.id] ?? 0;
-      if (usedQuantity <= 0 || item.status != IngredientStatus.inFridge) {
-        return item;
-      }
+  final existingIds = allIngredients.map((item) => item.id).toSet();
+  final updated = <Ingredient>[];
 
-      final remainingQuantity = item.quantity - usedQuantity;
-      if (remainingQuantity <= 0) {
-        return item.copyWith(quantity: 0, status: IngredientStatus.eaten);
-      }
-      return item.copyWith(quantity: remainingQuantity);
-    }),
-  );
+  for (final item in allIngredients) {
+    final requestedQuantity = usedQuantityById[item.id] ?? 0;
+    if (requestedQuantity <= 0 || item.status != IngredientStatus.inFridge) {
+      updated.add(item);
+      continue;
+    }
+
+    final usedQuantity = requestedQuantity > item.quantity
+        ? item.quantity
+        : requestedQuantity;
+    if (usedQuantity <= 0) {
+      updated.add(item);
+      continue;
+    }
+
+    final remainingQuantity = item.quantity - usedQuantity;
+    if (remainingQuantity == 0) {
+      // 전부 사용한 경우, 수량은 0이 아니라 사용한 수량으로 보존한다.
+      updated.add(
+        item.copyWith(
+          quantity: usedQuantity,
+          status: IngredientStatus.eaten,
+          finishedAt: completedAt,
+        ),
+      );
+      continue;
+    }
+
+    // 일부만 사용한 경우 원본 ID는 냉장고의 남은 재료로 유지한다.
+    updated.add(
+      item.copyWith(
+        quantity: remainingQuantity,
+        status: IngredientStatus.inFridge,
+      ),
+    );
+
+    // 사용한 양은 별도 ID를 가진 이력으로 추가한다.
+    final consumedId = _newConsumedRecordId(
+      item.id,
+      completedAt,
+      existingIds,
+    );
+    updated.add(
+      Ingredient(
+        id: consumedId,
+        name: item.name,
+        category: item.category,
+        quantity: usedQuantity,
+        expiry: item.expiry,
+        status: IngredientStatus.eaten,
+        finishedAt: completedAt,
+      ),
+    );
+  }
+
+  return List<Ingredient>.unmodifiable(updated);
+}
+
+String _newConsumedRecordId(
+  String sourceId,
+  DateTime finishedAt,
+  Set<String> existingIds,
+) {
+  final baseId = '${sourceId}_eaten_${finishedAt.microsecondsSinceEpoch}';
+  var candidateId = baseId;
+  var suffix = 1;
+
+  while (existingIds.contains(candidateId)) {
+    candidateId = '$baseId-$suffix';
+    suffix++;
+  }
+
+  existingIds.add(candidateId);
+  return candidateId;
 }
 
 String _normalizeIngredientName(String name) => name

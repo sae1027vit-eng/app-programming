@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
 import 'package:namgimeopsi/providers/fridge_model.dart';
-import 'package:namgimeopsi/providers/recipe_cooking_provider.dart';
 import 'package:namgimeopsi/screens/recipe/recipe_data.dart';
 import 'package:namgimeopsi/screens/recipe/recipe_detail_page.dart';
-import 'package:namgimeopsi/services/ingredient_store.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
 
@@ -13,12 +11,10 @@ import 'package:namgimeopsi/widgets/common_widgets.dart';
 class RecipeListPage extends StatefulWidget {
   const RecipeListPage({
     super.key,
-    this.store = const IngredientStore(),
     this.today = DateTime.now,
     this.recipes = recipeCatalog,
   });
 
-  final IngredientStore store;
   final DateTime Function() today;
   final List<Recipe> recipes;
 
@@ -38,22 +34,12 @@ class _RecipeListPageState extends State<RecipeListPage> {
     final completed = await Navigator.push<bool>(
       context,
       MaterialPageRoute<bool>(
-        builder: (_) => ChangeNotifierProvider(
-          create: (_) => RecipeCookingProvider(store: widget.store),
-          child: RecipeDetailPage(
-            recipe: match.recipe,
-            store: widget.store,
-            today: widget.today,
-          ),
-        ),
+        builder: (_) => RecipeDetailPage(recipe: match.recipe),
       ),
     );
     if (completed != true || !mounted) return;
 
-    // 요리 완료 후 저장된 재료를 다시 읽어 공유 모델을 갱신한다.
-    await Provider.of<FridgeModel>(context, listen: false).load();
-    if (!mounted) return;
-
+    // 상세 화면이 FridgeModel.upsertAll()로 저장·알림하므로 재로딩하지 않는다.
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('요리 완료! 사용한 만큼 재료 수량을 차감했어요.')),
     );
@@ -61,7 +47,6 @@ class _RecipeListPageState extends State<RecipeListPage> {
 
   @override
   Widget build(BuildContext context) {
-    // 냉장고 화면에서 FridgeModel이 바뀌면 추천 목록도 다시 계산된다.
     final fridge = Provider.of<FridgeModel>(context);
     final recommendations = _recommendations(fridge.items);
 
