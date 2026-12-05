@@ -137,20 +137,11 @@
 
 | 파일 | 할 일 |
 |---|---|
-| `main.dart` | `const RecipeListPage()`를 `RecipeListPage(key: ValueKey(_recipeRefresh))`로 되돌리기 (실패 중인 테스트와 경고 해결) |
 | `recipe_data.dart`의 `consumeRecipeIngredients` | 일부만 쓰면 남은 것은 냉장고에 두고, 쓴 개수만큼 "다 먹음" 기록 추가. 다 써도 0개가 아니라 쓴 개수로 남기기. 둘 다 `finishedAt` 저장 |
 | `test/recipe_test.dart` | 개수가 줄고 기록이 생기는지 테스트 |
 | `recipe_list_page.dart` | `FridgeModel`에서 재료 읽기 (예시: `shopping_list.dart`) |
 | `recipe_detail_page.dart` | `upsertAll`로 요리 완료 저장, 실패하면 알림. 안 쓰는 변수 `today` 경고 해결 |
 
-### 준환 (장보기, 리포트)
-
-| 파일 | 할 일 |
-|---|---|
-| `lib/screens/report/` | 월간 리포트 화면 만들기 (아래 참고) |
-| `main.dart` | 리포트 탭의 `_ComingSoon` 한 줄을 리포트 화면으로 바꾸기 |
-| `shopping_store.dart` | 앱에서 안 쓰는 `fridgeNames`, `addIngredients`, `addToFridge` 정리 (테스트도 함께) |
-| `shopping_list.dart` | 민형이 Provider를 적용한 뒤 `_add`의 `await fridge.load()` 지우기 |
 
 리포트 계산
 
@@ -158,7 +149,3 @@
 - 개수는 기록 줄 수가 아니라 `quantity`를 더하기
 - 보여 줄 것: 먹은 개수, 버린 개수, 낭비율, 자주 버리는 카테고리 TOP 3
 
-### 모두
-
-- 자기 기능 발표와 보고서 작성
-- 새 테스트는 자기 폴더에 만들기
