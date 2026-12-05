@@ -62,6 +62,21 @@ void main() {
     expect(restored, original);
   });
 
+  test('먹거나 버린 날짜도 JSON으로 복원된다', () {
+    final original = make().copyWith(
+      status: IngredientStatus.discarded,
+      finishedAt: today,
+    );
+    final restored = Ingredient.fromJson(original.toJson());
+    expect(restored.finishedAt, today);
+    expect(restored, original);
+  });
+
+  test('날짜 없이 저장된 예전 기록도 읽는다', () {
+    final json = make().toJson()..remove('finishedAt');
+    expect(Ingredient.fromJson(json).finishedAt, isNull);
+  });
+
   test('남은 날짜가 적은 순으로 정렬된다', () {
     final list = [
       make(name: '계란', expiry: DateTime(2026, 12, 4)),

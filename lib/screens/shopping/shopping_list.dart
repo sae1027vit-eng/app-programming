@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'package:namgimeopsi/models/ingredient.dart';
+import 'package:namgimeopsi/providers/fridge_model.dart';
 import 'package:namgimeopsi/screens/ingredient_form_page.dart';
 import 'package:namgimeopsi/screens/shopping/bulk_entry_page.dart';
 import 'package:namgimeopsi/screens/shopping/shopping_store.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
+import 'package:provider/provider.dart';
 
 /// 7. 장보기 목록
 ///
@@ -30,9 +32,6 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
   final _focus = FocusNode();
 
   List<ShoppingItem> _items = [];
-  // 🔵 [Provider ①/⑤] 냉장고 이름을 따로 들고 있지 않고 FridgeModel에서 읽기
-  //    예시: fridge_list_page.dart의 _buildList
-  Set<String> _fridge = {};
   bool _loading = true;
 
   int get _checkedCount => _items.where((e) => e.checked).length;
@@ -50,22 +49,23 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     super.dispose();
   }
 
-  // 🔵 [Provider ②/⑤] 여기서는 장보기 목록만 읽기 (냉장고는 모델이 읽어 둠)
+  /// 장보기 목록만 읽는다. 냉장고 재료는 FridgeModel이 들고 있다.
   Future<void> _reload() async {
     final items = await _store.load();
-    final fridge = await _store.fridgeNames();
     if (!mounted) return;
     setState(() {
       _items = items;
-      _fridge = fridge;
       _loading = false;
     });
   }
 
   Future<void> _persist() => _store.save(_items);
 
-  bool _inFridge(String name) =>
-      _fridge.contains(ShoppingStore.normalize(name));
+  /// 지금 냉장고에 있는 재료 이름. 다 먹음·버림 기록은 뺀다.
+  Set<String> _fridgeNames(FridgeModel fridge) => fridge.items
+      .where((e) => e.status == IngredientStatus.inFridge)
+      .map((e) => ShoppingStore.normalize(e.name))
+      .toSet();
 
   Future<void> _add() async {
     final name = _controller.text.trim();
@@ -77,11 +77,11 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
       return;
     }
 
-    // 냉장고 목록은 다른 탭에서 바뀔 수 있으니 추가 직전에 다시 읽는다.
-    // 🔵 [Provider ③/⑤] 중복 경고도 모델의 재료로 판단 (버튼 안에서는 listen: false)
-    _fridge = await _store.fridgeNames();
+    // 레시피는 아직 저장소를 직접 바꾸므로 추가 직전에 모델을 다시 읽는다.
+    final fridge = Provider.of<FridgeModel>(context, listen: false);
+    await fridge.load();
     if (!mounted) return;
-    if (_fridge.contains(key)) {
+    if (_fridgeNames(fridge).contains(key)) {
       final ok = await _confirmFridgeDuplicate(name);
       if (ok != true || !mounted) return;
     }
@@ -195,18 +195,20 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     final bought = _items.where((e) => e.checked).toList();
     if (bought.isEmpty) return;
 
+    // 화면을 이동하기 전에 모델을 담아 둔다.
+    final fridge = Provider.of<FridgeModel>(context, listen: false);
     final saved = await _enterDetails(bought);
     if (saved == null || saved.isEmpty || !mounted) return;
 
-    // 🔵 [Provider ④/⑤] 모델의 upsertAll로 저장하고 try/catch로 실패 알리기
-    //    실패하면 장보기 목록에서 지우지 않기
-    await _store.addIngredients(saved);
-    final fridge = await _store.fridgeNames();
+    try {
+      await fridge.upsertAll(saved);
+    } on Exception {
+      // 저장하지 못한 재료는 장보기 목록에 남긴다.
+      _showSnack('저장에 실패했어요. 다시 시도해 주세요.');
+      return;
+    }
     if (!mounted) return;
-    setState(() {
-      _items.removeWhere(bought.contains);
-      _fridge = fridge;
-    });
+    setState(() => _items.removeWhere(bought.contains));
     await _persist();
     _showSnack('${saved.length}개를 냉장고에 넣었어요.');
   }
@@ -241,6 +243,8 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    // 냉장고가 바뀌면 '냉장고에 이미 있음' 문구가 다시 그려진다.
+    final fridgeNames = _fridgeNames(Provider.of<FridgeModel>(context));
     return Scaffold(
       appBar: AppBar(title: const Text('장보기')),
       body: Column(
@@ -276,7 +280,7 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
             ),
           ),
           if (_items.isNotEmpty) _buildSelectionBar(),
-          Expanded(child: _buildList(scheme)),
+          Expanded(child: _buildList(scheme, fridgeNames)),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -330,7 +334,7 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     );
   }
 
-  Widget _buildList(ColorScheme scheme) {
+  Widget _buildList(ColorScheme scheme, Set<String> fridgeNames) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_items.isEmpty) {
       return const EmptyState(
@@ -343,8 +347,9 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
       itemCount: _items.length,
       itemBuilder: (context, i) {
         final item = _items[i];
-        // 🔵 [Provider ⑤/⑤] build에서 모델을 읽으면 빨간 문구가 자동 갱신됨
-        final inFridge = _inFridge(item.name);
+        final inFridge = fridgeNames.contains(
+          ShoppingStore.normalize(item.name),
+        );
         return Dismissible(
           key: ObjectKey(item),
           direction: DismissDirection.endToStart,

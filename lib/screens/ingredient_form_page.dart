@@ -114,7 +114,10 @@ class _IngredientFormPageState extends State<IngredientFormPage> {
   void _finish(IngredientStatus status) {
     final initial = widget.initial;
     if (initial == null) return;
-    Navigator.pop(context, initial.copyWith(status: status));
+    Navigator.pop(
+      context,
+      initial.copyWith(status: status, finishedAt: widget.today()),
+    );
   }
 
   @override

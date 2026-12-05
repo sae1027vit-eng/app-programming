@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
+import 'package:namgimeopsi/providers/fridge_model.dart';
 import 'package:namgimeopsi/screens/shopping/bulk_entry_page.dart';
 import 'package:namgimeopsi/screens/shopping/shopping_list.dart';
 import 'package:namgimeopsi/services/ingredient_store.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> openBulk(WidgetTester tester, List<String> names) async {
@@ -19,7 +21,12 @@ Future<void> openBulk(WidgetTester tester, List<String> names) async {
         {'name': name, 'checked': true, 'addedAt': '2026-11-29T10:00:00.000'},
     ]),
   });
-  await tester.pumpWidget(const MaterialApp(home: ShoppingListPage()));
+  await tester.pumpWidget(
+    ChangeNotifierProvider(
+      create: (_) => FridgeModel()..load(),
+      child: const MaterialApp(home: ShoppingListPage()),
+    ),
+  );
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('shopping_purchase')));
   await tester.pumpAndSettle();

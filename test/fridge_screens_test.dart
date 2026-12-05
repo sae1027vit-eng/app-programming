@@ -104,5 +104,6 @@ void main() {
       IngredientStatus.eaten,
       reason: '리포트(C)에서 쓰도록 기록은 남긴다',
     );
+    expect(saved.firstWhere((e) => e.name == '양파').finishedAt, today);
   });
 }

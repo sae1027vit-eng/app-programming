@@ -3,9 +3,16 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
+import 'package:namgimeopsi/providers/fridge_model.dart';
 import 'package:namgimeopsi/screens/shopping/shopping_list.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Widget shoppingApp(ThemeData theme) => ChangeNotifierProvider(
+  create: (_) => FridgeModel()..load(),
+  child: MaterialApp(theme: theme, home: const ShoppingListPage()),
+);
 
 void main() {
   testWidgets('냉장고에 이미 있다는 문구는 빨간색으로 보인다', (tester) async {
@@ -23,9 +30,7 @@ void main() {
       ]),
     });
     final theme = buildAppTheme();
-    await tester.pumpWidget(
-      MaterialApp(theme: theme, home: const ShoppingListPage()),
-    );
+    await tester.pumpWidget(shoppingApp(theme));
     await tester.pumpAndSettle();
 
     final warning = tester.widget<Text>(find.text('냉장고에 이미 있음'));
@@ -47,9 +52,7 @@ void main() {
         ).toJson(),
       ]),
     });
-    await tester.pumpWidget(
-      MaterialApp(theme: buildAppTheme(), home: const ShoppingListPage()),
-    );
+    await tester.pumpWidget(shoppingApp(buildAppTheme()));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('shopping_input')), '우유');
     await tester.tap(find.byKey(const Key('shopping_add')));

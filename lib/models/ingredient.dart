@@ -30,6 +30,7 @@ class Ingredient {
     required this.quantity,
     required this.expiry,
     this.status = IngredientStatus.inFridge,
+    this.finishedAt,
   });
 
   final String id;
@@ -38,6 +39,9 @@ class Ingredient {
   final int quantity;
   final DateTime expiry;
   final IngredientStatus status;
+
+  /// 다 먹거나 버린 날짜. 냉장고에 있으면 null이고, 월간 리포트가 사용한다.
+  final DateTime? finishedAt;
 
   /// 오늘부터 유통기한까지 남은 날짜. 지났으면 음수.
   int dDay(DateTime today) {
@@ -66,6 +70,7 @@ class Ingredient {
     int? quantity,
     DateTime? expiry,
     IngredientStatus? status,
+    DateTime? finishedAt,
   }) {
     return Ingredient(
       id: id,
@@ -74,6 +79,7 @@ class Ingredient {
       quantity: quantity ?? this.quantity,
       expiry: expiry ?? this.expiry,
       status: status ?? this.status,
+      finishedAt: finishedAt ?? this.finishedAt,
     );
   }
 
@@ -84,6 +90,7 @@ class Ingredient {
     'quantity': quantity,
     'expiry': expiry.toIso8601String(),
     'status': status.name,
+    'finishedAt': finishedAt?.toIso8601String(),
   };
 
   factory Ingredient.fromJson(Map<String, dynamic> json) {
@@ -94,6 +101,10 @@ class Ingredient {
       quantity: json['quantity'] as int,
       expiry: DateTime.parse(json['expiry'] as String),
       status: IngredientStatus.values.byName(json['status'] as String),
+      // 예전에 저장한 기록에는 날짜가 없다.
+      finishedAt: json['finishedAt'] == null
+          ? null
+          : DateTime.parse(json['finishedAt'] as String),
     );
   }
 
@@ -105,10 +116,12 @@ class Ingredient {
       other.category == category &&
       other.quantity == quantity &&
       other.expiry == expiry &&
-      other.status == status;
+      other.status == status &&
+      other.finishedAt == finishedAt;
 
   @override
-  int get hashCode => Object.hash(id, name, category, quantity, expiry, status);
+  int get hashCode =>
+      Object.hash(id, name, category, quantity, expiry, status, finishedAt);
 }
 
 /// 유통기한이 가까운 순서로 정렬한 새 목록을 돌려준다. 원본은 바꾸지 않는다.

@@ -2,9 +2,16 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:namgimeopsi/providers/fridge_model.dart';
 import 'package:namgimeopsi/screens/shopping/shopping_list.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Widget shoppingApp({ThemeData? theme}) => ChangeNotifierProvider(
+  create: (_) => FridgeModel()..load(),
+  child: MaterialApp(theme: theme, home: const ShoppingListPage()),
+);
 
 Future<void> openWith(WidgetTester tester, Map<String, bool> items) async {
   SharedPreferences.setMockInitialValues({
@@ -17,7 +24,7 @@ Future<void> openWith(WidgetTester tester, Map<String, bool> items) async {
         },
     ]),
   });
-  await tester.pumpWidget(const MaterialApp(home: ShoppingListPage()));
+  await tester.pumpWidget(shoppingApp());
   await tester.pumpAndSettle();
 }
 
@@ -37,9 +44,7 @@ void main() {
       ]),
     });
     // 실제 앱과 같은 테마로 확인한다.
-    await tester.pumpWidget(
-      MaterialApp(theme: buildAppTheme(), home: const ShoppingListPage()),
-    );
+    await tester.pumpWidget(shoppingApp(theme: buildAppTheme()));
     await tester.pumpAndSettle();
     await tapAndSettle(tester, find.byTooltip('삭제'));
 
