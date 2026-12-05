@@ -123,15 +123,8 @@
 - 저장 실패 테스트 1개 추가
 - 결과: 테스트 52개 통과, 1개 실패 (`recipe_tab_refresh_test`, 고치기 전부터 실패)
 
-## 이제 할 일
 
-### 순서
 
-1. 새빛: 지금까지 고친 것 커밋하고 push
-2. 민형, 준환: pull 받은 뒤 작업 시작
-3. 각자 `dart format lib test`, `flutter analyze`, `flutter test` 확인 후 push
-
-깃허브 웹에서 파일 업로드 금지 (다른 사람 수정이 덮어써짐)
 
 ### 민형 (레시피)
 
