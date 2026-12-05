@@ -15,10 +15,7 @@ import 'package:provider/provider.dart';
 /// - 냉장고에 이미 있는 자재를 추가하면 확인 경고
 /// - 체크한 자재를 '구매하기 → 냉장고'로 냉장고에 옮김
 class ShoppingListPage extends StatefulWidget {
-  const ShoppingListPage({super.key, this.store});
-
-  /// 테스트용 주입. 기본값은 [ShoppingStore].
-  final ShoppingStore? store;
+  const ShoppingListPage({super.key});
 
   @override
   State<ShoppingListPage> createState() => _ShoppingListPageState();
@@ -27,7 +24,7 @@ class ShoppingListPage extends StatefulWidget {
 class _ShoppingListPageState extends State<ShoppingListPage> {
   static const _dialogButton = Size(0, 48);
 
-  late final ShoppingStore _store = widget.store ?? ShoppingStore();
+  final _store = ShoppingStore();
   final _controller = TextEditingController();
   final _focus = FocusNode();
 
@@ -161,19 +158,21 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     await _delete(item);
   }
 
-  Future<void> _delete(ShoppingItem item) async {
-    setState(() => _items.remove(item));
-    _showSnack('\'${item.name}\' 삭제했어요.');
-    await _persist();
-  }
+  Future<void> _delete(ShoppingItem item) =>
+      _remove([item], '\'${item.name}\' 삭제했어요.');
 
   Future<void> _deleteChecked() async {
     final targets = _items.where((e) => e.checked).toList();
     if (targets.isEmpty) return;
     final ok = await _confirmDelete('선택한 ${targets.length}개를 장보기 목록에서 삭제해요.');
     if (!ok || !mounted) return;
+    await _remove(targets, '${targets.length}개를 삭제했어요.');
+  }
+
+  /// 목록에서 지우고 알린 뒤 저장한다.
+  Future<void> _remove(List<ShoppingItem> targets, String message) async {
     setState(() => _items.removeWhere(targets.contains));
-    _showSnack('${targets.length}개를 삭제했어요.');
+    _showSnack(message);
     await _persist();
   }
 
