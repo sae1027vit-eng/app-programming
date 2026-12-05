@@ -41,41 +41,41 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => Dialog(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.l),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('요리를 완료할까요?'),
+        content: Text(message),
+        actionsPadding: const EdgeInsets.fromLTRB(
+          AppSpacing.m,
+          0,
+          AppSpacing.m,
+          AppSpacing.m,
+        ),
+        actions: [
+          Row(
+            mainAxisSize: MainAxisSize.max,
             children: [
-              Text(
-                '요리를 완료할까요?',
-                style: Theme.of(dialogContext).textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppSpacing.s),
-              Text(
-                message,
-                style: Theme.of(dialogContext).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.m),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: const Text('취소'),
+              Expanded(
+                child: SizedBox(
+                  height: 48,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(false),
+                    child: const Text('취소'),
+                  ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.xs),
-              SizedBox(
-                width: double.infinity,
-                child: PrimaryButton(
-                  label: '완료',
-                  onPressed: () => Navigator.of(dialogContext).pop(true),
+              const SizedBox(width: AppSpacing.s),
+              Expanded(
+                child: SizedBox(
+                  height: 48,
+                  child: PrimaryButton(
+                    label: '완료',
+                    onPressed: () => Navigator.of(dialogContext).pop(true),
+                  ),
                 ),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
     if (!mounted || confirmed != true) return;
