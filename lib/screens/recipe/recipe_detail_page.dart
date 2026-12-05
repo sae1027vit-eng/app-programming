@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
+import 'package:namgimeopsi/providers/recipe_cooking_provider.dart';
 import 'package:namgimeopsi/screens/recipe/recipe_data.dart';
 import 'package:namgimeopsi/services/ingredient_store.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
@@ -25,7 +27,6 @@ class RecipeDetailPage extends StatefulWidget {
 class _RecipeDetailPageState extends State<RecipeDetailPage> {
   List<Ingredient> _all = const [];
   bool _loading = true;
-  bool _saving = false;
 
   RecipeMatch get _match => matchRecipe(
     recipe: widget.recipe,
@@ -50,7 +51,8 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
 
   Future<void> _completeCooking() async {
     final match = _match;
-    if (_saving || !match.hasUsableIngredients) return;
+    final cooking = context.read<RecipeCookingProvider>();
+    if (cooking.isSaving || !match.hasUsableIngredients) return;
 
     final hasShortage = match.ingredientMatches.any(
       (item) => item.shortageQuantity > 0,
@@ -61,41 +63,67 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('요리를 완료할까요?'),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('취소'),
+      builder: (dialogContext) => Dialog(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.l),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '요리를 완료할까요?',
+                style: Theme.of(dialogContext).textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.s),
+              Text(
+                message,
+                style: Theme.of(dialogContext).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: AppSpacing.m),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: const Text('취소'),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              SizedBox(
+                width: double.infinity,
+                child: PrimaryButton(
+                  label: '완료',
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                ),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('완료'),
-          ),
-        ],
+        ),
       ),
     );
     if (!mounted || confirmed != true) return;
 
-    setState(() => _saving = true);
-    final updated = consumeRecipeIngredients(_all, match);
-    try {
-      await widget.store.save(updated);
-      if (!mounted) return;
+    final saved = await cooking.completeCooking(
+      allIngredients: _all,
+      match: match,
+    );
+    if (!mounted) return;
+
+    if (saved) {
       Navigator.of(context).pop(true);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('저장에 실패했어요. 다시 시도해 주세요.')),
-      );
+      return;
     }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(cooking.errorMessage ?? '저장에 실패했어요. 다시 시도해 주세요.'),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final match = _match;
+    final isSaving = context.watch<RecipeCookingProvider>().isSaving;
     return Scaffold(
       appBar: AppBar(title: Text(widget.recipe.name)),
       body: _loading
@@ -113,8 +141,8 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.m),
                     child: PrimaryButton(
-                      label: _saving ? '저장 중...' : '요리 완료',
-                      onPressed: _saving || !match.hasUsableIngredients
+                      label: isSaving ? '저장 중...' : '요리 완료',
+                      onPressed: isSaving || !match.hasUsableIngredients
                           ? null
                           : _completeCooking,
                     ),

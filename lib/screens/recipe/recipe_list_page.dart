@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
+import 'package:namgimeopsi/providers/fridge_model.dart';
+import 'package:namgimeopsi/providers/recipe_cooking_provider.dart';
 import 'package:namgimeopsi/screens/recipe/recipe_data.dart';
 import 'package:namgimeopsi/screens/recipe/recipe_detail_page.dart';
 import 'package:namgimeopsi/services/ingredient_store.dart';
@@ -24,45 +27,33 @@ class RecipeListPage extends StatefulWidget {
 }
 
 class _RecipeListPageState extends State<RecipeListPage> {
-  List<Ingredient> _all = const [];
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final items = await widget.store.load();
-    if (!mounted) return;
-    setState(() {
-      _all = items;
-      _loading = false;
-    });
-  }
-
-  List<RecipeMatch> get _recommendations => recommendRecipes(
-    recipes: widget.recipes,
-    ingredients: _all,
-    today: widget.today(),
-  );
+  List<RecipeMatch> _recommendations(List<Ingredient> ingredients) =>
+      recommendRecipes(
+        recipes: widget.recipes,
+        ingredients: ingredients,
+        today: widget.today(),
+      );
 
   Future<void> _openDetail(RecipeMatch match) async {
     final completed = await Navigator.push<bool>(
       context,
       MaterialPageRoute<bool>(
-        builder: (_) => RecipeDetailPage(
-          recipe: match.recipe,
-          store: widget.store,
-          today: widget.today,
+        builder: (_) => ChangeNotifierProvider(
+          create: (_) => RecipeCookingProvider(store: widget.store),
+          child: RecipeDetailPage(
+            recipe: match.recipe,
+            store: widget.store,
+            today: widget.today,
+          ),
         ),
       ),
     );
     if (completed != true || !mounted) return;
 
-    await _load();
+    // 요리 완료 후 저장된 재료를 다시 읽어 공유 모델을 갱신한다.
+    await Provider.of<FridgeModel>(context, listen: false).load();
     if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('요리 완료! 사용한 만큼 재료 수량을 차감했어요.')),
     );
@@ -70,19 +61,12 @@ class _RecipeListPageState extends State<RecipeListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final recommendations = _recommendations;
+    // 냉장고 화면에서 FridgeModel이 바뀌면 추천 목록도 다시 계산된다.
+    final fridge = Provider.of<FridgeModel>(context);
+    final recommendations = _recommendations(fridge.items);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('레시피 추천'),
-        actions: [
-          IconButton(
-            tooltip: '재료 다시 불러오기',
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('레시피 추천')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -104,19 +88,27 @@ class _RecipeListPageState extends State<RecipeListPage> {
             ),
           ),
           Expanded(
-            child: _loading
+            child: fridge.loading
                 ? const Center(child: CircularProgressIndicator())
-                : _buildList(recommendations),
+                : fridge.loadFailed
+                ? const EmptyState(
+                    message: '재료를 불러오지 못했어요.\n냉장고 탭을 다시 눌러 주세요.',
+                    icon: Icons.error_outline,
+                  )
+                : _buildList(fridge.items, recommendations),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildList(List<RecipeMatch> recommendations) {
+  Widget _buildList(
+    List<Ingredient> ingredients,
+    List<RecipeMatch> recommendations,
+  ) {
     if (recommendations.isEmpty) {
       final today = widget.today();
-      final hasUsableIngredient = _all.any(
+      final hasUsableIngredient = ingredients.any(
         (item) =>
             item.status == IngredientStatus.inFridge &&
             item.freshness(today) != Freshness.expired,
