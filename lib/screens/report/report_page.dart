@@ -114,18 +114,21 @@ class _Summary extends StatelessWidget {
   }
 }
 
-/// 이름과 큰 숫자 하나를 보여 주는 카드. 배지는 있을 때만 오른쪽에 붙인다.
+/// 이름과 큰 숫자 하나를 보여 주는 카드. 배지를 주면 오른쪽에 붙고, 안 주면 빈 칸이다.
 class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value, this.badge});
+  const _StatCard({
+    required this.label,
+    required this.value,
+    this.badge = const SizedBox.shrink(),
+  });
 
   final String label;
   final String value;
-  final Widget? badge;
+  final Widget badge;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final badgeWidget = badge;
     return Card(
       child: Padding(
         padding: AppSpacing.page,
@@ -141,7 +144,7 @@ class _StatCard extends StatelessWidget {
                 ],
               ),
             ),
-            ?badgeWidget,
+            badge,
           ],
         ),
       ),

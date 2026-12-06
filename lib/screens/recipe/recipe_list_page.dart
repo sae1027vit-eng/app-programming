@@ -41,7 +41,7 @@ class _RecipeListPageState extends State<RecipeListPage> {
 
     // 상세 화면이 FridgeModel.upsertAll()로 저장·알림하므로 재로딩하지 않는다.
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('요리 완료! 사용한 만큼 재료 수량을 차감했어요.')),
+      const SnackBar(content: Text('요리 완료! 사용한 재료를 다 먹음으로 기록했어요.')),
     );
   }
 

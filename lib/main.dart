@@ -3,7 +3,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:namgimeopsi/providers/fridge_model.dart';
 import 'package:namgimeopsi/screens/fridge_list_page.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
-import 'package:namgimeopsi/widgets/common_widgets.dart';
 import 'package:namgimeopsi/screens/shopping/shopping_list.dart';
 import 'package:namgimeopsi/screens/recipe/recipe_list_page.dart';
 import 'package:namgimeopsi/screens/report/report_page.dart';
@@ -38,7 +37,7 @@ class NamgimeopsiApp extends StatelessWidget {
 }
 
 /// 홈 · 하단 탭 (공통)
-/// 냉장고 탭(A)만 구현되어 있고, 나머지 탭은 팀원이 만든 화면으로 바꿔 끼우면 된다.
+/// 냉장고, 레시피, 장보기, 리포트 탭을 담는다.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -53,6 +52,11 @@ class _HomePageState extends State<HomePage> {
     // 냉장고 탭으로 돌아올 때 저장소의 최신 데이터를 다시 읽는다.
     if (i == 0 && _index != 0) {
       Provider.of<FridgeModel>(context, listen: false).load();
+    }
+
+    // 다른 탭으로 옮기면 이전 탭에서 띄운 알림은 닫는다.
+    if (i != _index) {
+      ScaffoldMessenger.of(context).clearSnackBars();
     }
 
     setState(() {
@@ -80,24 +84,6 @@ class _HomePageState extends State<HomePage> {
           NavigationDestination(icon: Icon(Icons.shopping_cart), label: '장보기'),
           NavigationDestination(icon: Icon(Icons.bar_chart), label: '리포트'),
         ],
-      ),
-    );
-  }
-}
-
-class _ComingSoon extends StatelessWidget {
-  const _ComingSoon({required this.title, required this.owner});
-
-  final String title;
-  final String owner;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: EmptyState(
-        message: '팀원 $owner가 구현할 화면입니다',
-        icon: Icons.construction,
       ),
     );
   }

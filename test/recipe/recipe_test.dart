@@ -92,10 +92,10 @@ void main() {
       expect(match.ingredientMatches.single.availableQuantity, 2);
       expect(match.ingredientMatches.single.isFullyAvailable, isTrue);
       expect(match.ingredientUses.map((use) => use.quantity), [1, 1]);
-      expect(
-        match.ingredientUses.map((use) => use.ingredient.id),
-        ['egg-soon', 'egg-later'],
-      );
+      expect(match.ingredientUses.map((use) => use.ingredient.id), [
+        'egg-soon',
+        'egg-later',
+      ]);
     });
   });
 
@@ -132,10 +132,10 @@ void main() {
         today: today,
       );
 
-      expect(
-        recommendations.map((item) => item.recipe.id),
-        ['full', 'partial'],
-      );
+      expect(recommendations.map((item) => item.recipe.id), [
+        'full',
+        'partial',
+      ]);
       expect(recommendations.first.matchPercent, 100);
     });
   });
@@ -179,12 +179,7 @@ void main() {
         ],
         steps: ['익힌다.'],
       );
-      final egg = _ingredient(
-        'egg',
-        '계란',
-        DateTime(2026, 12, 20),
-        quantity: 3,
-      );
+      final egg = _ingredient('egg', '계란', DateTime(2026, 12, 20), quantity: 3);
       final onion = _ingredient('onion', '양파', DateTime(2026, 12, 20));
       final oldRecord = _ingredient(
         'old',
@@ -193,11 +188,7 @@ void main() {
         status: IngredientStatus.discarded,
       );
       final all = [egg, onion, oldRecord];
-      final match = matchRecipe(
-        recipe: recipe,
-        ingredients: all,
-        today: today,
-      );
+      final match = matchRecipe(recipe: recipe, ingredients: all, today: today);
       final finishedAt = DateTime(2026, 11, 29, 18, 30);
 
       final updated = consumeRecipeIngredients(
@@ -230,18 +221,9 @@ void main() {
         ingredients: [RecipeIngredient(name: '계란', quantity: 2)],
         steps: ['익힌다.'],
       );
-      final egg = _ingredient(
-        'egg',
-        '계란',
-        DateTime(2026, 12, 20),
-        quantity: 2,
-      );
+      final egg = _ingredient('egg', '계란', DateTime(2026, 12, 20), quantity: 2);
       final all = [egg];
-      final match = matchRecipe(
-        recipe: recipe,
-        ingredients: all,
-        today: today,
-      );
+      final match = matchRecipe(recipe: recipe, ingredients: all, today: today);
       final finishedAt = DateTime(2026, 11, 29, 19);
 
       final updated = consumeRecipeIngredients(
@@ -266,18 +248,9 @@ void main() {
         ingredients: [RecipeIngredient(name: '계란', quantity: 2)],
         steps: ['익힌다.'],
       );
-      final egg = _ingredient(
-        'egg',
-        '계란',
-        DateTime(2026, 12, 20),
-        quantity: 1,
-      );
+      final egg = _ingredient('egg', '계란', DateTime(2026, 12, 20), quantity: 1);
       final all = [egg];
-      final match = matchRecipe(
-        recipe: recipe,
-        ingredients: all,
-        today: today,
-      );
+      final match = matchRecipe(recipe: recipe, ingredients: all, today: today);
       final finishedAt = DateTime(2026, 11, 29, 20);
 
       final updated = consumeRecipeIngredients(

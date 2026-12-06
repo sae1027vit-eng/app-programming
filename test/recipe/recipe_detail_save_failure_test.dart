@@ -10,9 +10,7 @@ import 'package:provider/provider.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('요리 완료 저장에 실패하면 오류 안내 후 다시 시도할 수 있다', (
-    tester,
-  ) async {
+  testWidgets('요리 완료 저장에 실패하면 오류 안내 후 다시 시도할 수 있다', (tester) async {
     final egg = Ingredient(
       id: 'egg-1',
       name: '계란',

@@ -95,9 +95,9 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('저장에 실패했어요. 다시 시도해 주세요.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('저장에 실패했어요. 다시 시도해 주세요.')));
     }
   }
 
@@ -167,9 +167,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
               label: item.shortageQuantity > 0
                   ? '일부 부족'
                   : '사용 ${item.availableQuantity}개',
-              tone: item.shortageQuantity > 0
-                  ? BadgeTone.warn
-                  : BadgeTone.good,
+              tone: item.shortageQuantity > 0 ? BadgeTone.warn : BadgeTone.good,
             ),
           ),
       SectionTitle('부족하거나 없는 재료 (${shortages.length})'),

@@ -6,9 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('FridgeModel에 재료를 저장하면 레시피 추천이 갱신된다', (
-    tester,
-  ) async {
+  testWidgets('FridgeModel에 재료를 저장하면 레시피 추천이 갱신된다', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const NamgimeopsiApp());
     await tester.pumpAndSettle();

@@ -10,19 +10,17 @@
 |---|---|---|
 | 냉장고 | 새빛 | 완료 |
 | 장보기 | 준환 | 완료 |
-| 레시피 | 민형 | 남음 |
+| 레시피 | 민형 | 완료 |
 
-해야 할 일은 맨 아래 "이제 할 일" 참고
+레시피에 남은 일은 아래 "민형 (레시피)" 참고
 
 ## 요리 완료 개수 차감
 
 - **고친 것**: 레시피에 적힌 개수만큼 재료가 빠짐 (예: 계란 10개 → 계란볶음밥 → 8개)
-- **남은 문제**: 일부만 쓰면 먹었다는 기록이 없고, 다 쓰면 "0개, 다 먹음"으로 남음
+- **기록**: 쓴 개수만큼 "다 먹음" 기록과 날짜(`finishedAt`)가 남음
 
 | 담당 | 파일 | 할 일 |
 |---|---|---|
-| 민형 | `recipe_data.dart`의 `consumeRecipeIngredients` | 쓴 개수만큼 "다 먹음" 기록 추가, `finishedAt` 저장 |
-| 민형 | `test/recipe_test.dart` | 개수가 줄고 기록이 생기는지 테스트 |
 | 준환 | 월간 리포트 | 먹은 양은 기록 줄 수가 아니라 `quantity`를 더해서 세기 |
 
 
@@ -128,14 +126,18 @@
 
 ### 민형 (레시피)
 
-| 파일 | 할 일 |
-|---|---|
-| `recipe_data.dart`의 `consumeRecipeIngredients` | 일부만 쓰면 남은 것은 냉장고에 두고, 쓴 개수만큼 "다 먹음" 기록 추가. 다 써도 0개가 아니라 쓴 개수로 남기기. 둘 다 `finishedAt` 저장 |
-| `test/recipe_test.dart` | 개수가 줄고 기록이 생기는지 테스트 |
-| `recipe_list_page.dart` | `FridgeModel`에서 재료 읽기 (예시: `shopping_list.dart`) |
-| `recipe_detail_page.dart` | `upsertAll`로 요리 완료 저장, 실패하면 알림. 안 쓰는 변수 `today` 경고 해결 |
-| `main.dart` | Provider 적용 후 `_recipeRefresh` 선언과 `_recipeRefresh++` 줄 지우기 |
-| `test/recipe/recipe_tab_refresh_test.dart` | 저장소 대신 `FridgeModel`로 저장하도록 고치기 (지금 실패 중) |
+| 파일 | 내용 | 상태 |
+|---|---|---|
+| `recipe_data.dart`의 `consumeRecipeIngredients` | 일부만 쓰면 남은 것은 냉장고에 두고, 쓴 개수만큼 "다 먹음" 기록 추가. 다 써도 쓴 개수로 남기고 `finishedAt` 저장 | 완료 |
+| `recipe_list_page.dart` | `FridgeModel`에서 재료 읽기 | 완료 |
+| `recipe_detail_page.dart` | `upsertAll`로 요리 완료 저장, 실패하면 알림 | 완료 |
+| `recipe_cooking_provider.dart` | `FridgeModel`만 쓰게 되어 테스트와 함께 삭제 | 완료 |
+| `main.dart` | 안 쓰는 `_recipeRefresh` 삭제 | 완료 |
+| `test/recipe/` | 기록 테스트와 저장 실패 테스트 추가, 탭 갱신 테스트 수정, `recipe_test.dart` 이동 | 완료 |
+| 코드 정렬 | `dart format lib test` 실행 후 커밋, 푸시 (6개 파일) | 남음 |
+
+- 확인 결과 (2026-12-06): `flutter analyze` 문제 없음, 테스트 54개 통과
+- 팀에서 정할 것: 간장처럼 1개로 등록한 양념은 요리에 쓰면 전부 "다 먹음"이 됨
 
 
 리포트 계산

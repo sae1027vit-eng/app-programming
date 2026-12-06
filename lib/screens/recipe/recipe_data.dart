@@ -124,10 +124,8 @@ class RecipeIngredientMatch {
   final int expiredQuantity;
 
   /// 이번 요리에서 실제로 차감할 수량. 필요량을 넘지 않는다.
-  int get availableQuantity => uses.fold<int>(
-    0,
-    (total, use) => total + use.quantity,
-  );
+  int get availableQuantity =>
+      uses.fold<int>(0, (total, use) => total + use.quantity);
 
   int get shortageQuantity {
     final shortage = requirement.quantity - availableQuantity;
@@ -199,10 +197,13 @@ RecipeMatch matchRecipe({
 
   for (final requirement in recipe.ingredients) {
     final normalizedName = _normalizeIngredientName(requirement.name);
-    final candidates = inFridge
-        .where((item) => _normalizeIngredientName(item.name) == normalizedName)
-        .toList()
-      ..sort((a, b) => a.expiry.compareTo(b.expiry));
+    final candidates =
+        inFridge
+            .where(
+              (item) => _normalizeIngredientName(item.name) == normalizedName,
+            )
+            .toList()
+          ..sort((a, b) => a.expiry.compareTo(b.expiry));
 
     final uses = <IngredientUse>[];
     var quantityStillNeeded = requirement.quantity;
@@ -218,9 +219,7 @@ RecipeMatch matchRecipe({
       final quantityToUse = remaining < quantityStillNeeded
           ? remaining
           : quantityStillNeeded;
-      uses.add(
-        IngredientUse(ingredient: candidate, quantity: quantityToUse),
-      );
+      uses.add(IngredientUse(ingredient: candidate, quantity: quantityToUse));
       remainingQuantityById[candidate.id] = remaining - quantityToUse;
       quantityStillNeeded -= quantityToUse;
     }
@@ -342,11 +341,7 @@ List<Ingredient> consumeRecipeIngredients(
     );
 
     // 사용한 양은 별도 ID를 가진 이력으로 추가한다.
-    final consumedId = _newConsumedRecordId(
-      item.id,
-      completedAt,
-      existingIds,
-    );
+    final consumedId = _newConsumedRecordId(item.id, completedAt, existingIds);
     updated.add(
       Ingredient(
         id: consumedId,
@@ -381,7 +376,5 @@ String _newConsumedRecordId(
   return candidateId;
 }
 
-String _normalizeIngredientName(String name) => name
-    .trim()
-    .toLowerCase()
-    .replaceAll(RegExp(r'\s+'), '');
+String _normalizeIngredientName(String name) =>
+    name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '');
