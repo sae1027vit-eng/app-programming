@@ -6,6 +6,7 @@ import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
 import 'package:namgimeopsi/screens/shopping/shopping_list.dart';
 import 'package:namgimeopsi/screens/recipe/recipe_list_page.dart';
+import 'package:namgimeopsi/screens/report/report_page.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -65,7 +66,7 @@ class _HomePageState extends State<HomePage> {
       const FridgeListPage(),
       const RecipeListPage(),
       const ShoppingListPage(),
-      const _ComingSoon(title: '월간 리포트', owner: 'C'),
+      const ReportPage(),
     ];
 
     return Scaffold(
