@@ -42,6 +42,19 @@ const Map<String, IngredientCategory> _categoryByName = {
   '요구르트': IngredientCategory.dairy,
   '버터': IngredientCategory.dairy,
   '생크림': IngredientCategory.dairy,
+  '간장': IngredientCategory.sauce,
+  '고추장': IngredientCategory.sauce,
+  '된장': IngredientCategory.sauce,
+  '쌈장': IngredientCategory.sauce,
+  '케첩': IngredientCategory.sauce,
+  '마요네즈': IngredientCategory.sauce,
+  '굴소스': IngredientCategory.sauce,
+  '참기름': IngredientCategory.sauce,
+  '식초': IngredientCategory.sauce,
+  '설탕': IngredientCategory.sauce,
+  '소금': IngredientCategory.sauce,
+  '후추': IngredientCategory.sauce,
+  '식용유': IngredientCategory.sauce,
 };
 
 /// 목록에 없는 이름은 기타. 사용자가 화면에서 바꿀 수 있다.
@@ -203,11 +216,13 @@ class _BulkEntryPageState extends State<BulkEntryPage> {
                     if (c != null) _changeCategory(draft, c);
                   },
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => _pickExpiry(draft),
-                  icon: const Icon(Icons.calendar_month),
-                  label: Text('${date.year}.${date.month}.${date.day}'),
-                ),
+                // 소스는 유통기한을 입력하지 않는다.
+                if (draft.category != IngredientCategory.sauce)
+                  OutlinedButton.icon(
+                    onPressed: () => _pickExpiry(draft),
+                    icon: const Icon(Icons.calendar_month),
+                    label: Text('${date.year}.${date.month}.${date.day}'),
+                  ),
               ],
             ),
           ],

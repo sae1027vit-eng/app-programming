@@ -306,7 +306,10 @@ List<Ingredient> consumeRecipeIngredients(
 
   for (final item in allIngredients) {
     final requestedQuantity = usedQuantityById[item.id] ?? 0;
-    if (requestedQuantity <= 0 || item.status != IngredientStatus.inFridge) {
+    // 소스는 조금씩 쓰므로 차감하지 않는다. 다 쓰면 냉장고에서 '다 먹음'을 누른다.
+    if (requestedQuantity <= 0 ||
+        item.status != IngredientStatus.inFridge ||
+        item.category == IngredientCategory.sauce) {
       updated.add(item);
       continue;
     }

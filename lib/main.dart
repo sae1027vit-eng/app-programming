@@ -24,6 +24,7 @@ class NamgimeopsiApp extends StatelessWidget {
       child: MaterialApp(
         title: '남김없이',
         debugShowCheckedModeBanner: false,
+
         // 팀 공통 디자인. 색·글자·버튼·카드 모양은 lib/theme/app_theme.dart에서 정한다.
         theme: buildAppTheme(),
         // 날짜 선택 창(showDatePicker)을 한국어로 보여 주기 위한 설정

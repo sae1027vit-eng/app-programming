@@ -160,12 +160,12 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
         for (final item in available)
           ItemCard(
             title: item.requirement.name,
-            subtitle:
-                '사용 가능 ${item.stockQuantity}개 · '
-                '요리에서 ${item.availableQuantity}개 사용',
+            subtitle: _availableDescription(item),
             trailing: StatusBadge(
               label: item.shortageQuantity > 0
                   ? '일부 부족'
+                  : _isSauce(item)
+                  ? '있음'
                   : '사용 ${item.availableQuantity}개',
               tone: item.shortageQuantity > 0 ? BadgeTone.warn : BadgeTone.good,
             ),
@@ -202,6 +202,17 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
           ),
         ),
     ];
+  }
+
+  /// 이번 요리에 쓰는 재료가 모두 소스면 true. 소스는 차감하지 않는다.
+  bool _isSauce(RecipeIngredientMatch item) => item.uses.every(
+    (use) => use.ingredient.category == IngredientCategory.sauce,
+  );
+
+  String _availableDescription(RecipeIngredientMatch item) {
+    if (_isSauce(item)) return '소스는 차감하지 않아요';
+    return '사용 가능 ${item.stockQuantity}개 · '
+        '요리에서 ${item.availableQuantity}개 사용';
   }
 
   String _shortageDescription(RecipeIngredientMatch item) {

@@ -6,6 +6,7 @@ enum IngredientCategory {
   vegetable('채소'),
   meat('육류'),
   dairy('유제품'),
+  sauce('소스'),
   etc('기타');
 
   const IngredientCategory(this.label);
@@ -43,6 +44,9 @@ class Ingredient {
   /// 다 먹거나 버린 날짜. 냉장고에 있으면 null이고, 월간 리포트가 사용한다.
   final DateTime? finishedAt;
 
+  /// 소스는 유통기한을 관리하지 않는다. `expiry`에 값은 저장되지만 쓰지 않는다.
+  bool get hasExpiry => category != IngredientCategory.sauce;
+
   /// 오늘부터 유통기한까지 남은 날짜. 지났으면 음수.
   int dDay(DateTime today) {
     final start = DateTime(today.year, today.month, today.day);
@@ -51,6 +55,7 @@ class Ingredient {
   }
 
   Freshness freshness(DateTime today) {
+    if (!hasExpiry) return Freshness.fresh;
     final days = dDay(today);
     if (days < 0) return Freshness.expired;
     if (days <= soonThresholdDays) return Freshness.soon;
@@ -58,6 +63,7 @@ class Ingredient {
   }
 
   String dDayLabel(DateTime today) {
+    if (!hasExpiry) return '기한 없음';
     final days = dDay(today);
     if (days < 0) return '만료';
     if (days == 0) return 'D-Day';
@@ -125,8 +131,12 @@ class Ingredient {
 }
 
 /// 유통기한이 가까운 순서로 정렬한 새 목록을 돌려준다. 원본은 바꾸지 않는다.
+/// 유통기한이 없는 소스는 맨 뒤에 둔다.
 List<Ingredient> sortByExpiry(List<Ingredient> items) {
   final sorted = [...items];
-  sorted.sort((a, b) => a.expiry.compareTo(b.expiry));
+  sorted.sort((a, b) {
+    if (a.hasExpiry != b.hasExpiry) return a.hasExpiry ? -1 : 1;
+    return a.expiry.compareTo(b.expiry);
+  });
   return List.unmodifiable(sorted);
 }

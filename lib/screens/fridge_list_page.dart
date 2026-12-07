@@ -119,10 +119,12 @@ class _FridgeListPageState extends State<FridgeListPage> {
         return ItemCard(
           title: item.name,
           subtitle: '${item.category.label} · ${item.quantity}개',
-          trailing: StatusBadge(
-            label: item.dDayLabel(today),
-            tone: _toneFor(item.freshness(today)),
-          ),
+          trailing: item.hasExpiry
+              ? StatusBadge(
+                  label: item.dDayLabel(today),
+                  tone: _toneFor(item.freshness(today)),
+                )
+              : null,
           onTap: () => _openForm(initial: item),
         );
       },
@@ -130,7 +132,7 @@ class _FridgeListPageState extends State<FridgeListPage> {
   }
 }
 
-/// 전체 / 채소 / 육류 / 유제품 / 기타 필터 칩
+/// 전체 / 채소 / 육류 / 유제품 / 소스 / 기타 필터 칩
 class _CategoryFilter extends StatelessWidget {
   const _CategoryFilter({required this.selected, required this.onSelected});
 

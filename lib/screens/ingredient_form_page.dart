@@ -179,15 +179,18 @@ class _IngredientFormPageState extends State<IngredientFormPage> {
               errorText: _quantityError,
             ),
           ),
-          const SizedBox(height: AppSpacing.m),
-          OutlinedButton.icon(
-            onPressed: _pickExpiry,
-            icon: const Icon(Icons.calendar_month),
-            label: Text(
-              '유통기한  ${_formatDate(_expiry)}  (${preview.dDayLabel(today)})',
+          // 소스는 유통기한을 입력하지 않는다.
+          if (preview.hasExpiry) ...[
+            const SizedBox(height: AppSpacing.m),
+            OutlinedButton.icon(
+              onPressed: _pickExpiry,
+              icon: const Icon(Icons.calendar_month),
+              label: Text(
+                '유통기한  ${_formatDate(_expiry)}  (${preview.dDayLabel(today)})',
+              ),
+              style: OutlinedButton.styleFrom(alignment: Alignment.centerLeft),
             ),
-            style: OutlinedButton.styleFrom(alignment: Alignment.centerLeft),
-          ),
+          ],
           const SizedBox(height: AppSpacing.l),
           PrimaryButton(label: '저장', onPressed: _save),
           if (_isEdit) ...[
