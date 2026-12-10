@@ -1,3 +1,5 @@
+// 앱 시작점과 하단 탭 4개(냉장고, 레시피, 장보기, 리포트)
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:namgimeopsi/providers/fridge_model.dart';
@@ -17,17 +19,13 @@ class NamgimeopsiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 냉장고 데이터를 앱 전체에서 함께 쓴다.
-    // 새로 연 화면에서도 읽을 수 있도록 MaterialApp보다 위에 둔다.
     return ChangeNotifierProvider(
       create: (_) => FridgeModel()..load(),
       child: MaterialApp(
         title: '남김없이',
         debugShowCheckedModeBanner: false,
 
-        // 팀 공통 디자인. 색·글자·버튼·카드 모양은 lib/theme/app_theme.dart에서 정한다.
         theme: buildAppTheme(),
-        // 날짜 선택 창(showDatePicker)을 한국어로 보여 주기 위한 설정
         locale: const Locale('ko'),
         supportedLocales: const [Locale('ko'), Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -37,8 +35,6 @@ class NamgimeopsiApp extends StatelessWidget {
   }
 }
 
-/// 홈 · 하단 탭 (공통)
-/// 냉장고, 레시피, 장보기, 리포트 탭을 담는다.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -50,12 +46,10 @@ class _HomePageState extends State<HomePage> {
   int _index = 0;
 
   void _selectTab(int i) {
-    // 냉장고 탭으로 돌아올 때 저장소의 최신 데이터를 다시 읽는다.
     if (i == 0 && _index != 0) {
       Provider.of<FridgeModel>(context, listen: false).load();
     }
 
-    // 다른 탭으로 옮기면 이전 탭에서 띄운 알림은 닫는다.
     if (i != _index) {
       ScaffoldMessenger.of(context).clearSnackBars();
     }

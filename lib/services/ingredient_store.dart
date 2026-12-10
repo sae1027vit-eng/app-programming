@@ -1,9 +1,10 @@
+// 재료 목록 저장·불러오기 (shared_preferences)
+
 import 'dart:convert';
 
 import 'package:namgimeopsi/models/ingredient.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 재료 목록을 기기에 저장하고 불러온다 (shared_preferences 사용).
 class IngredientStore {
   const IngredientStore();
 
@@ -19,7 +20,6 @@ class IngredientStore {
         list.map((e) => Ingredient.fromJson(e as Map<String, dynamic>)),
       );
     } on FormatException {
-      // 저장된 값이 깨져 있으면 빈 냉장고로 시작한다.
       return const [];
     }
   }

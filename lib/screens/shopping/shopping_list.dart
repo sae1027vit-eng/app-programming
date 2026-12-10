@@ -1,3 +1,5 @@
+// ⑦ 장보기 목록 화면: 추가, 체크, 삭제, 냉장고로 옮기기
+
 import 'package:flutter/material.dart';
 
 import 'package:namgimeopsi/models/ingredient.dart';
@@ -9,11 +11,6 @@ import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
 import 'package:provider/provider.dart';
 
-/// 7. 장보기 목록
-///
-/// - 자재 추가 / 체크 / 삭제
-/// - 냉장고에 이미 있는 자재를 추가하면 확인 경고
-/// - 체크한 자재를 '구매하기 → 냉장고'로 냉장고에 옮김
 class ShoppingListPage extends StatefulWidget {
   const ShoppingListPage({super.key});
 
@@ -46,7 +43,6 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     super.dispose();
   }
 
-  /// 장보기 목록만 읽는다. 냉장고 재료는 FridgeModel이 들고 있다.
   Future<void> _reload() async {
     final items = await _store.load();
     if (!mounted) return;
@@ -58,7 +54,6 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
 
   Future<void> _persist() => _store.save(_items);
 
-  /// 지금 냉장고에 있는 재료 이름. 다 먹음·버림 기록은 뺀다.
   Set<String> _fridgeNames(FridgeModel fridge) => fridge.items
       .where((e) => e.status == IngredientStatus.inFridge)
       .map((e) => ShoppingStore.normalize(e.name))
@@ -74,7 +69,6 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
       return;
     }
 
-    // 레시피는 아직 저장소를 직접 바꾸므로 추가 직전에 모델을 다시 읽는다.
     final fridge = Provider.of<FridgeModel>(context, listen: false);
     await fridge.load();
     if (!mounted) return;
@@ -103,8 +97,6 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     );
   }
 
-  /// 확인 창의 두 버튼을 반씩 나눠 나란히 놓는다.
-  /// 테마의 버튼은 가로를 꽉 채우므로 최소 너비를 풀어 준다.
   Widget _buildDialogButtons(
     BuildContext context, {
     required String no,
@@ -136,7 +128,6 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     await _persist();
   }
 
-  /// '예'를 누르면 true. '아니요'나 바깥을 누르면 삭제하지 않는다.
   Future<bool> _confirmDelete(String message) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -169,14 +160,12 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     await _remove(targets, '${targets.length}개를 삭제했어요.');
   }
 
-  /// 목록에서 지우고 알린 뒤 저장한다.
   Future<void> _remove(List<ShoppingItem> targets, String message) async {
     setState(() => _items.removeWhere(targets.contains));
     _showSnack(message);
     await _persist();
   }
 
-  /// 모두 체크되어 있으면 전부 풀고, 아니면 전부 체크한다.
   Future<void> _toggleAll() async {
     final checkAll = _checkedCount != _items.length;
     setState(() {
@@ -187,14 +176,10 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     await _persist();
   }
 
-  /// 체크한 재료의 카테고리·수량·유통기한을 입력받아 냉장고로 옮긴다.
-  /// 1개면 A의 재료 등록 화면, 2개 이상이면 일괄 입력 화면을 연다.
-  /// 뒤로 가기로 취소하면 장보기 목록에 그대로 남는다.
   Future<void> _purchase() async {
     final bought = _items.where((e) => e.checked).toList();
     if (bought.isEmpty) return;
 
-    // 화면을 이동하기 전에 모델을 담아 둔다.
     final fridge = Provider.of<FridgeModel>(context, listen: false);
     final saved = await _enterDetails(bought);
     if (saved == null || saved.isEmpty || !mounted) return;
@@ -202,7 +187,6 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     try {
       await fridge.upsertAll(saved);
     } on Exception {
-      // 저장하지 못한 재료는 장보기 목록에 남긴다.
       _showSnack('저장에 실패했어요. 다시 시도해 주세요.');
       return;
     }
@@ -212,7 +196,6 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     _showSnack('${saved.length}개를 냉장고에 넣었어요.');
   }
 
-  /// 입력을 마친 재료 목록. 취소하면 null.
   Future<List<Ingredient>?> _enterDetails(List<ShoppingItem> bought) async {
     if (bought.length > 1) {
       return Navigator.push<List<Ingredient>>(
@@ -242,7 +225,6 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    // 냉장고가 바뀌면 '냉장고에 이미 있음' 문구가 다시 그려진다.
     final fridgeNames = _fridgeNames(Provider.of<FridgeModel>(context));
     return Scaffold(
       appBar: AppBar(title: const Text('장보기')),
@@ -301,7 +283,6 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
     );
   }
 
-  /// 목록 위의 '전체 선택'과 '선택 삭제' 줄.
   Widget _buildSelectionBar() {
     final checked = _checkedCount;
     return Padding(

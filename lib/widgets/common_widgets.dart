@@ -1,10 +1,10 @@
+// 공통 위젯: ItemCard, StatusBadge, EmptyState, PrimaryButton, SectionTitle
+
 import 'package:flutter/material.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 
-/// 배지 색 종류. 좋음(초록) / 주의(주황) / 지남·비활성(회색)
 enum BadgeTone { good, warn, off }
 
-/// 오른쪽에 붙는 작은 상태 배지. 예: D-3, 매칭 75%, 구매 완료
 class StatusBadge extends StatelessWidget {
   const StatusBadge({super.key, required this.label, required this.tone});
 
@@ -35,7 +35,6 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
-/// 목록 한 줄. 재료, 레시피, 장보기 항목 모두 이 카드로 보여 준다.
 class ItemCard extends StatelessWidget {
   const ItemCard({
     super.key,
@@ -50,7 +49,6 @@ class ItemCard extends StatelessWidget {
   final String title;
   final String? subtitle;
 
-  /// 부제목을 강조할 때만 지정한다. 없으면 테마 기본색.
   final Color? subtitleColor;
   final Widget? leading;
   final Widget? trailing;
@@ -77,7 +75,6 @@ class ItemCard extends StatelessWidget {
   }
 }
 
-/// 목록이 비었을 때 가운데에 보여 주는 안내.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -110,7 +107,6 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// 화면 맨 아래에 두는 주 버튼(저장, 요리 완료, 구매 완료 등). 가로 꽉 차게.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -127,7 +123,6 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
-/// 화면 안의 작은 소제목. 예: '재료', '조리 순서', '자주 버리는 재료'
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key});
 

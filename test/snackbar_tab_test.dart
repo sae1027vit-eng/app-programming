@@ -1,3 +1,5 @@
+// 탭 이동 시 SnackBar 닫힘 테스트
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namgimeopsi/main.dart';

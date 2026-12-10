@@ -1,3 +1,5 @@
+// 장보기 저장소 테스트
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namgimeopsi/screens/shopping/shopping_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';

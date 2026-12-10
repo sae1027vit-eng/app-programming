@@ -1,3 +1,5 @@
+// 소스 카테고리(유통기한 없음, 차감 안 함) 테스트
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namgimeopsi/models/ingredient.dart';

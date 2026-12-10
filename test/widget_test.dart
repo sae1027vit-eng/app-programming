@@ -1,3 +1,5 @@
+// 앱 시작과 하단 탭 이동 테스트
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namgimeopsi/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';

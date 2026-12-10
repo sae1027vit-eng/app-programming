@@ -1,10 +1,11 @@
+// 월간 리포트 계산 테스트
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
 import 'package:namgimeopsi/screens/report/report_stats.dart';
 
 final today = DateTime(2026, 12, 6);
 
-/// 테스트용 기록 하나를 만든다.
 Ingredient record(
   String id,
   IngredientCategory category,
@@ -91,7 +92,7 @@ void main() {
 
       expect(report.eaten, 6);
       expect(report.discarded, 2);
-      expect(report.wastePercent, 25); // 2 ÷ 8 × 100
+      expect(report.wastePercent, 25);
       expect(report.topDiscarded.single.key, veg);
     });
 
@@ -101,7 +102,7 @@ void main() {
         record('b', veg, discarded, finishedAt: thisMonth),
       ];
 
-      expect(buildMonthlyReport(items, today).wastePercent, 33); // 33.3…
+      expect(buildMonthlyReport(items, today).wastePercent, 33);
     });
 
     test('기록이 없으면 비어 있고 낭비율은 0 (0으로 나누지 않는다)', () {

@@ -1,3 +1,5 @@
+// 월간 리포트 화면 테스트
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -35,7 +37,6 @@ void saveRecords(List<Ingredient> items) {
   });
 }
 
-/// 화면 크기를 [size]로 맞추고 리포트 화면을 연다.
 Future<void> openReport(
   WidgetTester tester,
   List<Ingredient> items, {
@@ -49,7 +50,7 @@ Future<void> openReport(
     ChangeNotifierProvider(
       create: (_) => FridgeModel()..load(),
       child: MaterialApp(
-        theme: buildAppTheme(), // 실제 앱과 같은 카드 여백으로 확인한다
+        theme: buildAppTheme(),
         home: ReportPage(today: () => today),
       ),
     ),
@@ -82,9 +83,9 @@ void main() {
     await openReport(tester, sample);
 
     expect(find.text('2026년 12월 기록'), findsOneWidget);
-    expect(find.text('6개'), findsOneWidget); // 다 먹음
-    expect(find.text('3개'), findsOneWidget); // 버림
-    expect(find.text('33%'), findsOneWidget); // 3 ÷ 9
+    expect(find.text('6개'), findsOneWidget);
+    expect(find.text('3개'), findsOneWidget);
+    expect(find.text('33%'), findsOneWidget);
     expect(find.text('낭비 주의'), findsOneWidget);
   });
 
@@ -95,7 +96,7 @@ void main() {
     expect(find.text('2. 유제품'), findsOneWidget);
     final veg = barWidth(tester, IngredientCategory.vegetable);
     final dairy = barWidth(tester, IngredientCategory.dairy);
-    expect(dairy, closeTo(veg / 2, 0.01)); // 1개 vs 2개
+    expect(dairy, closeTo(veg / 2, 0.01));
   });
 
   testWidgets('버린 재료가 없으면 그래프 대신 칭찬 문구', (tester) async {

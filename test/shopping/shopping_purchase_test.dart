@@ -1,3 +1,5 @@
+// 장보기 구매 후 냉장고 등록·저장 실패 테스트
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';

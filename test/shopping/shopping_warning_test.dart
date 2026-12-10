@@ -1,3 +1,5 @@
+// 냉장고에 이미 있는 재료 표시·중복 경고 테스트
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';

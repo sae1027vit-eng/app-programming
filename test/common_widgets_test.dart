@@ -1,3 +1,5 @@
+// 공통 위젯 테스트
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';

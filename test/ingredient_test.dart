@@ -1,3 +1,5 @@
+// 재료 모델 테스트
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
 

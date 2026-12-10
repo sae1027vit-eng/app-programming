@@ -1,3 +1,5 @@
+// 냉장고 탭으로 돌아올 때 새로고침 테스트
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namgimeopsi/main.dart';
@@ -12,7 +14,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('대파'), findsNothing);
 
-    // 장보기 탭으로 이동한 사이, 냉장고 저장소에 재료가 추가된 상황
     await tester.tap(find.byIcon(Icons.shopping_cart));
     await tester.pumpAndSettle();
     await tester.runAsync(

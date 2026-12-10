@@ -1,7 +1,7 @@
+// 레시피 데이터와 냉장고 재료 매칭·차감 계산
+
 import 'package:namgimeopsi/models/ingredient.dart';
 
-/// 레시피 한 번을 만들 때 필요한 재료와 수량.
-/// 수량 단위는 냉장고 재료에 입력한 quantity 단위(개)와 같다.
 class RecipeIngredient {
   const RecipeIngredient({required this.name, this.quantity = 1});
 
@@ -9,7 +9,6 @@ class RecipeIngredient {
   final int quantity;
 }
 
-/// 앱에 기본으로 넣어 두는 간단한 자취 요리 레시피.
 class Recipe {
   const Recipe({
     required this.id,
@@ -101,7 +100,6 @@ const recipeCatalog = <Recipe>[
   ),
 ];
 
-/// 재료 한 항목에서 요리에 실제로 사용할 수량.
 class IngredientUse {
   const IngredientUse({required this.ingredient, required this.quantity});
 
@@ -109,7 +107,6 @@ class IngredientUse {
   final int quantity;
 }
 
-/// 레시피 재료 하나의 보유량과 필요한 양을 나타낸다.
 class RecipeIngredientMatch {
   const RecipeIngredientMatch({
     required this.requirement,
@@ -123,7 +120,6 @@ class RecipeIngredientMatch {
   final int stockQuantity;
   final int expiredQuantity;
 
-  /// 이번 요리에서 실제로 차감할 수량. 필요량을 넘지 않는다.
   int get availableQuantity =>
       uses.fold<int>(0, (total, use) => total + use.quantity);
 
@@ -137,7 +133,6 @@ class RecipeIngredientMatch {
   bool get isFullyAvailable => shortageQuantity == 0;
 }
 
-/// 레시피와 냉장고 재료의 매칭 결과.
 class RecipeMatch {
   const RecipeMatch({
     required this.recipe,
@@ -151,11 +146,9 @@ class RecipeMatch {
 
   int get totalIngredientCount => ingredientMatches.length;
 
-  /// 한 가지라도 냉장고에서 쓸 수 있는 재료의 종류 수.
   int get matchedIngredientCount =>
       ingredientMatches.where((item) => item.hasAvailable).length;
 
-  /// 매칭률은 필요한 재료 종류 중 보유한 재료 종류의 비율이다.
   int get matchPercent => totalIngredientCount == 0
       ? 0
       : (matchedIngredientCount * 100 / totalIngredientCount).round();
@@ -180,8 +173,6 @@ class RecipeMatch {
   bool get usesSoonIngredient => soonIngredientNames.isNotEmpty;
 }
 
-/// 한 레시피의 재료별 보유량과 사용할 수량을 계산한다.
-/// 유통기한이 지난 재료는 사용할 수 있는 양에서 제외한다.
 RecipeMatch matchRecipe({
   required Recipe recipe,
   required Iterable<Ingredient> ingredients,
@@ -208,7 +199,6 @@ RecipeMatch matchRecipe({
     final uses = <IngredientUse>[];
     var quantityStillNeeded = requirement.quantity;
 
-    // 유통기한이 가까운 재료부터 사용하고, 여러 등록 건의 수량도 합산한다.
     for (final candidate in candidates) {
       if (quantityStillNeeded <= 0) break;
       if (candidate.freshness(today) == Freshness.expired) continue;
@@ -248,8 +238,6 @@ RecipeMatch matchRecipe({
   );
 }
 
-/// 냉장고에 쓸 수 있는 재료가 하나 이상 있는 레시피를 매칭률 순으로 추천한다.
-/// 매칭률이 같으면 임박 재료를 더 많이 활용하는 레시피를 먼저 보여 준다.
 List<RecipeMatch> recommendRecipes({
   required Iterable<Recipe> recipes,
   required Iterable<Ingredient> ingredients,
@@ -282,10 +270,6 @@ List<RecipeMatch> recommendRecipes({
   return List<RecipeMatch>.unmodifiable(recommendations);
 }
 
-/// 사용한 수량만큼 다 먹음 기록을 만들고, 전체 재료 목록을 돌려준다.
-/// 일부 사용하면 원본은 남은 수량으로 냉장고에 두고, 별도 eaten 기록을 추가한다.
-/// 전부 사용하면 0개로 만들지 않고 사용량 그대로 eaten 기록으로 바꾼다.
-/// 원본 목록과 재료 객체는 직접 수정하지 않는다.
 List<Ingredient> consumeRecipeIngredients(
   List<Ingredient> allIngredients,
   RecipeMatch match, {
@@ -306,7 +290,6 @@ List<Ingredient> consumeRecipeIngredients(
 
   for (final item in allIngredients) {
     final requestedQuantity = usedQuantityById[item.id] ?? 0;
-    // 소스는 조금씩 쓰므로 차감하지 않는다. 다 쓰면 냉장고에서 '다 먹음'을 누른다.
     if (requestedQuantity <= 0 ||
         item.status != IngredientStatus.inFridge ||
         item.category == IngredientCategory.sauce) {
@@ -324,7 +307,6 @@ List<Ingredient> consumeRecipeIngredients(
 
     final remainingQuantity = item.quantity - usedQuantity;
     if (remainingQuantity == 0) {
-      // 전부 사용한 경우, 수량은 0이 아니라 사용한 수량으로 보존한다.
       updated.add(
         item.copyWith(
           quantity: usedQuantity,
@@ -335,7 +317,6 @@ List<Ingredient> consumeRecipeIngredients(
       continue;
     }
 
-    // 일부만 사용한 경우 원본 ID는 냉장고의 남은 재료로 유지한다.
     updated.add(
       item.copyWith(
         quantity: remainingQuantity,
@@ -343,7 +324,6 @@ List<Ingredient> consumeRecipeIngredients(
       ),
     );
 
-    // 사용한 양은 별도 ID를 가진 이력으로 추가한다.
     final consumedId = _newConsumedRecordId(item.id, completedAt, existingIds);
     updated.add(
       Ingredient(

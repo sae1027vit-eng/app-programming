@@ -1,3 +1,5 @@
+// 장보기 삭제·전체 선택 테스트
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -43,7 +45,6 @@ void main() {
         {'name': '우유', 'checked': false, 'addedAt': '2026-11-29T10:00:00.000'},
       ]),
     });
-    // 실제 앱과 같은 테마로 확인한다.
     await tester.pumpWidget(shoppingApp(theme: buildAppTheme()));
     await tester.pumpAndSettle();
     await tapAndSettle(tester, find.byTooltip('삭제'));

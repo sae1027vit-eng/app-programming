@@ -1,3 +1,5 @@
+// 냉장고 목록·재료 등록 화면 테스트
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';

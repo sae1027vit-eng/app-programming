@@ -1,3 +1,5 @@
+// ③ 냉장고 목록 화면: 카테고리 필터, 유통기한 순 정렬
+
 import 'package:flutter/material.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
 import 'package:namgimeopsi/providers/fridge_model.dart';
@@ -6,12 +8,9 @@ import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
 import 'package:provider/provider.dart';
 
-/// ③ 냉장고 목록 화면 (담당: A)
-/// 유통기한이 가까운 순으로 재료를 보여 주고, 임박·만료 재료를 색으로 강조한다.
 class FridgeListPage extends StatefulWidget {
   const FridgeListPage({super.key, this.today = DateTime.now});
 
-  /// 오늘 날짜를 돌려주는 함수. 테스트에서 날짜를 고정할 때 바꿔 넣는다.
   final DateTime Function() today;
 
   @override
@@ -19,9 +18,8 @@ class FridgeListPage extends StatefulWidget {
 }
 
 class _FridgeListPageState extends State<FridgeListPage> {
-  IngredientCategory? _filter; // null이면 전체
+  IngredientCategory? _filter;
 
-  /// 냉장고에 있는 재료 중 선택한 카테고리만 유통기한 순으로.
   List<Ingredient> _visible(List<Ingredient> all) => sortByExpiry(
     all
         .where((e) => e.status == IngredientStatus.inFridge)
@@ -29,7 +27,6 @@ class _FridgeListPageState extends State<FridgeListPage> {
         .toList(),
   );
 
-  /// 등록(initial == null) 또는 수정 화면을 열고, 돌려받은 결과를 목록에 반영한다.
   Future<void> _openForm({Ingredient? initial}) async {
     final result = await Navigator.push<Ingredient>(
       context,
@@ -87,7 +84,6 @@ class _FridgeListPageState extends State<FridgeListPage> {
   }
 
   Widget _buildList() {
-    // 재료가 바뀌면(notifyListeners) 이 화면이 다시 그려진다.
     final fridge = Provider.of<FridgeModel>(context);
     if (fridge.loading) {
       return const Center(child: CircularProgressIndicator());
@@ -111,7 +107,7 @@ class _FridgeListPageState extends State<FridgeListPage> {
         AppSpacing.m,
         AppSpacing.xs,
         AppSpacing.m,
-        88, // + 버튼에 마지막 카드가 가려지지 않게
+        88,
       ),
       itemCount: items.length,
       itemBuilder: (context, index) {
@@ -132,7 +128,6 @@ class _FridgeListPageState extends State<FridgeListPage> {
   }
 }
 
-/// 전체 / 채소 / 육류 / 유제품 / 소스 / 기타 필터 칩
 class _CategoryFilter extends StatelessWidget {
   const _CategoryFilter({required this.selected, required this.onSelected});
 
@@ -168,7 +163,6 @@ class _CategoryFilter extends StatelessWidget {
   }
 }
 
-/// D-day 배지 색: 임박은 주황, 만료는 회색, 여유는 초록.
 BadgeTone _toneFor(Freshness freshness) => switch (freshness) {
   Freshness.soon => BadgeTone.warn,
   Freshness.expired => BadgeTone.off,

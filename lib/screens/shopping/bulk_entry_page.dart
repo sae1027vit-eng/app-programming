@@ -1,9 +1,10 @@
+// 장 본 재료 여러 개를 한 번에 입력하는 화면
+
 import 'package:flutter/material.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
 
-/// 카테고리별 기본 유통기한(일). 정확한 보관 기간이 아니라 고칠 수 있는 시작값이다.
 const Map<IngredientCategory, int> defaultDaysByCategory = {
   IngredientCategory.vegetable: 7,
   IngredientCategory.meat: 3,
@@ -11,7 +12,6 @@ const Map<IngredientCategory, int> defaultDaysByCategory = {
   IngredientCategory.etc: 7,
 };
 
-/// 이름으로 카테고리를 미리 고를 때 쓰는 목록. 띄어쓰기 없이 적는다.
 const Map<String, IngredientCategory> _categoryByName = {
   '대파': IngredientCategory.vegetable,
   '쪽파': IngredientCategory.vegetable,
@@ -57,12 +57,9 @@ const Map<String, IngredientCategory> _categoryByName = {
   '식용유': IngredientCategory.sauce,
 };
 
-/// 목록에 없는 이름은 기타. 사용자가 화면에서 바꿀 수 있다.
 IngredientCategory guessCategory(String name) =>
     _categoryByName[name.replaceAll(' ', '')] ?? IngredientCategory.etc;
 
-/// 일괄 입력 화면의 한 줄에 입력 중인 값. 이 화면 안에서만 쓰는 임시 값이라
-/// 바로 바꾼 뒤 setState로 화면을 다시 그린다.
 class _Draft {
   _Draft(this.name, this.category, this.expiry);
 
@@ -71,12 +68,9 @@ class _Draft {
   DateTime expiry;
   int quantity = 1;
 
-  /// 날짜를 직접 골랐으면 카테고리를 바꿔도 날짜를 유지한다.
   bool pickedByUser = false;
 }
 
-/// 장 본 재료 여러 개를 한 화면에서 입력한다. (담당: C)
-/// 저장하면 `List<Ingredient>`를 Navigator.pop으로 돌려주고, 뒤로 가면 null이다.
 class BulkEntryPage extends StatefulWidget {
   const BulkEntryPage({super.key, required this.names});
 
@@ -216,7 +210,6 @@ class _BulkEntryPageState extends State<BulkEntryPage> {
                     if (c != null) _changeCategory(draft, c);
                   },
                 ),
-                // 소스는 유통기한을 입력하지 않는다.
                 if (draft.category != IngredientCategory.sauce)
                   OutlinedButton.icon(
                     onPressed: () => _pickExpiry(draft),

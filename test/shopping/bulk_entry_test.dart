@@ -1,3 +1,5 @@
+// 일괄 입력 화면 테스트
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -11,7 +13,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> openBulk(WidgetTester tester, List<String> names) async {
-  // 좁은 휴대폰 화면에서도 넘치지 않는지 함께 확인한다.
   tester.view.physicalSize = const Size(360, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);

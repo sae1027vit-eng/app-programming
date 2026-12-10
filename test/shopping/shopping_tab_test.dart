@@ -1,3 +1,5 @@
+// 하단 탭에서 장보기 화면 이동 테스트
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

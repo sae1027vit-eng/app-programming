@@ -1,8 +1,9 @@
+// 장보기 항목 모델과 저장소
+
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 장보기 목록의 한 항목.
 class ShoppingItem {
   ShoppingItem({required this.name, this.checked = false, DateTime? addedAt})
     : addedAt = addedAt ?? DateTime.now();
@@ -24,10 +25,6 @@ class ShoppingItem {
   );
 }
 
-/// 장보기 목록 저장소.
-///
-/// 장보기 목록은 [shoppingKey]에 따로 저장한다.
-/// 냉장고 재료는 FridgeModel이 맡는다.
 class ShoppingStore {
   static const shoppingKey = 'shopping_items';
 

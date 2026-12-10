@@ -1,3 +1,5 @@
+// ⑥ 레시피 상세 화면: 재료 보유 현황, 조리 순서, 요리 완료
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
@@ -6,7 +8,6 @@ import 'package:namgimeopsi/screens/recipe/recipe_data.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
 
-/// ⑥ 레시피 상세 화면 (담당: B)
 class RecipeDetailPage extends StatefulWidget {
   const RecipeDetailPage({super.key, required this.recipe});
 
@@ -82,7 +83,6 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
 
     setState(() => _saving = true);
     try {
-      // 전체 갱신 목록을 넘겨야 기존 기록과 새 eaten 기록이 모두 보존된다.
       final currentFridge = Provider.of<FridgeModel>(context, listen: false);
       final currentMatch = _matchFor(currentFridge.items);
       final updated = consumeRecipeIngredients(
@@ -204,7 +204,6 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     ];
   }
 
-  /// 이번 요리에 쓰는 재료가 모두 소스면 true. 소스는 차감하지 않는다.
   bool _isSauce(RecipeIngredientMatch item) => item.uses.every(
     (use) => use.ingredient.category == IngredientCategory.sauce,
   );

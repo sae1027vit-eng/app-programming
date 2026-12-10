@@ -1,10 +1,10 @@
-﻿import 'package:flutter/material.dart';
+// ④ 재료 등록·수정 화면: 저장, 다 먹음, 버림
+
+import 'package:flutter/material.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
 
-/// ④ 재료 등록·수정 화면 (담당: A)
-/// 저장하거나 다 먹음 / 버림을 누르면 결과를 Navigator.pop으로 목록 화면에 돌려준다.
 class IngredientFormPage extends StatefulWidget {
   const IngredientFormPage({
     super.key,
@@ -13,10 +13,8 @@ class IngredientFormPage extends StatefulWidget {
     this.today = DateTime.now,
   });
 
-  /// null이면 새 재료 등록, 값이 있으면 그 재료를 수정한다.
   final Ingredient? initial;
 
-  /// 새 재료 등록일 때 이름 칸에 미리 넣을 값 (예: 장보기에서 산 재료 이름)
   final String? initialName;
   final DateTime Function() today;
 
@@ -24,7 +22,6 @@ class IngredientFormPage extends StatefulWidget {
   State<IngredientFormPage> createState() => _IngredientFormPageState();
 }
 
-/// 새 재료의 기본 유통기한: 오늘로부터 7일 뒤
 const int _defaultShelfDays = 7;
 
 class _IngredientFormPageState extends State<IngredientFormPage> {
@@ -179,7 +176,6 @@ class _IngredientFormPageState extends State<IngredientFormPage> {
               errorText: _quantityError,
             ),
           ),
-          // 소스는 유통기한을 입력하지 않는다.
           if (preview.hasExpiry) ...[
             const SizedBox(height: AppSpacing.m),
             OutlinedButton.icon(

@@ -1,3 +1,5 @@
+// ⑤ 레시피 추천 목록 화면: 매칭률 순 추천
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
@@ -7,7 +9,6 @@ import 'package:namgimeopsi/screens/recipe/recipe_detail_page.dart';
 import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
 
-/// ⑤ 레시피 추천 목록 화면 (담당: B)
 class RecipeListPage extends StatefulWidget {
   const RecipeListPage({
     super.key,
@@ -39,7 +40,6 @@ class _RecipeListPageState extends State<RecipeListPage> {
     );
     if (completed != true || !mounted) return;
 
-    // 상세 화면이 FridgeModel.upsertAll()로 저장·알림하므로 재로딩하지 않는다.
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('요리 완료! 사용한 재료를 다 먹음으로 기록했어요.')),
     );

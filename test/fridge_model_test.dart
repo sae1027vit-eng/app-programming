@@ -1,3 +1,5 @@
+// FridgeModel 저장·합치기·저장 실패 테스트
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -9,7 +11,6 @@ import 'package:namgimeopsi/services/ingredient_store.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 저장이 항상 실패하는 저장소.
 class FailingStore extends IngredientStore {
   const FailingStore();
 
@@ -32,7 +33,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final model = FridgeModel();
     await model.load();
-    // 모델이 읽은 뒤에 장보기 화면 등이 저장소를 직접 바꾼 상황
     await const IngredientStore().save([item('1', '대파')]);
 
     await model.upsert(item('2', '우유'));
