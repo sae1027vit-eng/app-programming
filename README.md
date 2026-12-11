@@ -31,7 +31,7 @@
 - **저장**: 냉장고와 같은 공통 저장소 사용 (전에는 형식이 달라 냉장고 화면에 오류 날 수 있었음)
 - **냉장고 반영**: 냉장고 탭 누르면 방금 넣은 재료가 바로 보임
 - **디자인**: 공통 카드와 빈 화면 아이콘. 체크한 재료 취소선은 없어짐, "냉장고에 이미 있음"은 빨간 글씨
-- **파일**: `bulk_entry_page.dart` 추가, 중복 파일 삭제, 테스트는 `test/shopping/`으로 이동
+- **파일**: `bulk_entry_page.dart` 추가, 중복 파일 삭제
 - 함께 바뀐 파일: `main.dart`, `fridge_list_page.dart`, `ingredient_form_page.dart`, `common_widgets.dart`
 
 ## bulk_entry_page.dart (일괄 입력 화면)
@@ -46,28 +46,6 @@
 | `ListView.builder` | 재료 개수만큼 카드 만들기 |
 | `_changeCategory` | 카테고리를 바꾸면 날짜도 바뀜 (직접 고른 날짜는 유지) |
 | `_pickExpiry`, `_save` | 달력 띄우기, 재료로 바꿔 돌려주기 |
-
-## 테스트 (47개)
-
-앱을 일일이 안 눌러봐도 코드가 대신 확인해줌. 터미널에 `flutter test` 치고 `All tests passed`가 뜨면 통과.
-새 테스트는 자기 폴더에 만들기 (예: `test/recipe/`)
-
-| 파일 | 개수 | 확인하는 것 |
-|---|---|---|
-| `ingredient_test` | 7 | D-day, 임박/만료, 정렬, 저장하고 다시 읽기 |
-| `fridge_screens_test` | 6 | 냉장고 목록, 필터, 등록, 이름 오류, 다 먹음 |
-| `fridge_model_test` | 4 | Provider 모델 저장, 저장 실패 알림 |
-| `fridge_tab_refresh_test` | 1 | 다른 탭에서 넣은 재료가 냉장고에 보이는지 |
-| `common_widgets_test` | 4 | 공통 카드, 상태 표시, 빈 화면, 버튼 |
-| `widget_test` | 1 | 앱 켜고 탭 이동 |
-| `shopping/shopping_purchase_test` | 2 | 구매하기, 뒤로 가면 남는지 |
-| `shopping/shopping_store_test` | 5 | 장보기와 냉장고 저장, 깨진 데이터 |
-| `shopping/shopping_tab_test` | 1 | 장보기 탭 이동 |
-| `shopping/bulk_entry_test` | 4 | 일괄 입력, 카테고리 미리 고르기 |
-| `shopping/shopping_delete_test` | 5 | 삭제 확인, 버튼 반반, 전체 선택, 선택 삭제 |
-| `shopping/shopping_warning_test` | 2 | 빨간 문구, 경고 창 버튼 |
-| `recipe_test` | 4 | 레시피 매칭, 요리 완료 (민형) |
-| `recipe/recipe_tab_refresh_test` | 1 | 레시피 탭 갱신 |
 
 ## 먹거나 버린 날짜 추가 (finishedAt)
 
@@ -117,10 +95,6 @@
 | 구매 저장 | 저장소에 직접 추가 | `upsertAll`로 저장. 실패하면 장보기에 남기고 알림 |
 | "냉장고에 이미 있음" | 화면이 다시 읽어야 바뀜 | 모델이 바뀌면 바로 바뀜 |
 
-- `test/shopping/`의 테스트 4개 파일은 화면을 Provider로 감쌈
-- 저장 실패 테스트 1개 추가
-- 결과: 테스트 52개 통과, 1개 실패 (`recipe_tab_refresh_test`, 고치기 전부터 실패)
-
 
 
 
@@ -131,12 +105,10 @@
 | `recipe_data.dart`의 `consumeRecipeIngredients` | 일부만 쓰면 남은 것은 냉장고에 두고, 쓴 개수만큼 "다 먹음" 기록 추가. 다 써도 쓴 개수로 남기고 `finishedAt` 저장 | 완료 |
 | `recipe_list_page.dart` | `FridgeModel`에서 재료 읽기 | 완료 |
 | `recipe_detail_page.dart` | `upsertAll`로 요리 완료 저장, 실패하면 알림 | 완료 |
-| `recipe_cooking_provider.dart` | `FridgeModel`만 쓰게 되어 테스트와 함께 삭제 | 완료 |
+| `recipe_cooking_provider.dart` | `FridgeModel`만 쓰게 되어 삭제 | 완료 |
 | `main.dart` | 안 쓰는 `_recipeRefresh` 삭제 | 완료 |
-| `test/recipe/` | 기록 테스트와 저장 실패 테스트 추가, 탭 갱신 테스트 수정, `recipe_test.dart` 이동 | 완료 |
-| 코드 정렬 | `dart format lib test` 실행 후 커밋, 푸시 (6개 파일) | 남음 |
+| 코드 정렬 | `dart format lib` 실행 후 커밋, 푸시 (6개 파일) | 남음 |
 
-- 확인 결과 (2026-12-06): `flutter analyze` 문제 없음, 테스트 54개 통과
 - 팀에서 정할 것: 간장처럼 1개로 등록한 양념은 요리에 쓰면 전부 "다 먹음"이 됨
 
 
