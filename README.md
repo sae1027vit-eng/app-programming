@@ -2,7 +2,7 @@
 
 `lib/screens` → recipe(민형), shopping · report(준환)
 
-각 폴더 안의 README.md를 먼저 확인하고, 디자인 통일은 `디자인_가이드.md`, AI 사용은 `AI_에이전트_프롬프트.md` 참고
+각 폴더 안의 README.md를 먼저 확인하고, 디자인 통일은 `디자인_가이드.md` 참고
 
 ## Provider 적용 현황
 

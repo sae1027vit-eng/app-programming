@@ -16,4 +16,4 @@
 - import 예: `import 'package:namgimeopsi/screens/recipe/recipe_list_page.dart';`
 - 테스트는 `test/recipe/` 폴더에 만든다.
 
-규칙과 공통 위젯은 프로젝트 루트의 `디자인_가이드.md`, `AGENTS.md`를 본다.
+규칙과 공통 위젯은 프로젝트 루트의 `디자인_가이드.md`를 본다.
