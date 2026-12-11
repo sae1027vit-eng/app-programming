@@ -1,5 +1,3 @@
-// ⑧ 월간 리포트 화면: 요약 카드, 자주 버리는 카테고리 그래프
-
 import 'package:flutter/material.dart';
 import 'package:namgimeopsi/models/ingredient.dart';
 import 'package:namgimeopsi/providers/fridge_model.dart';
@@ -8,13 +6,18 @@ import 'package:namgimeopsi/theme/app_theme.dart';
 import 'package:namgimeopsi/widgets/common_widgets.dart';
 import 'package:provider/provider.dart';
 
+/// 화면 너비가 이 값 이상이면 요약 카드 3개를 한 줄에 놓는다 (태블릿·PC).
 const double _wideBreakpoint = 600;
 
+/// 낭비율이 이 값(%) 이하이면 '좋음'(초록), 넘으면 '주의'(주황) 배지.
 const int _goodWastePercent = 20;
 
+/// ⑧ 월간 리포트 화면 (담당: C)
+/// 이번 달 다 먹은 개수, 버린 개수, 낭비율과 자주 버리는 카테고리 TOP 3를 보여 준다.
 class ReportPage extends StatelessWidget {
   const ReportPage({super.key, this.today = DateTime.now});
 
+  /// 오늘 날짜를 돌려주는 함수. 테스트에서 '이번 달'을 고정할 때 바꿔 넣는다.
   final DateTime Function() today;
 
   @override
@@ -26,6 +29,7 @@ class ReportPage extends StatelessWidget {
   }
 
   Widget _buildBody(BuildContext context) {
+    // 다른 탭에서 재료를 다 먹음·버림 처리하면(notifyListeners) 이 화면도 다시 그려진다.
     final fridge = Provider.of<FridgeModel>(context);
     if (fridge.loading) {
       return const Center(child: CircularProgressIndicator());
@@ -62,6 +66,8 @@ class ReportPage extends StatelessWidget {
   }
 }
 
+/// 다 먹음 / 버림 / 낭비율 요약 카드.
+/// MediaQuery로 화면 너비를 보고, 넓으면 3개를 한 줄에, 좁으면 2개 + 1개로 놓는다.
 class _Summary extends StatelessWidget {
   const _Summary({required this.report});
 
@@ -108,6 +114,7 @@ class _Summary extends StatelessWidget {
   }
 }
 
+/// 이름과 큰 숫자 하나를 보여 주는 카드. 배지를 주면 오른쪽에 붙고, 안 주면 빈 칸이다.
 class _StatCard extends StatelessWidget {
   const _StatCard({
     required this.label,
@@ -145,11 +152,13 @@ class _StatCard extends StatelessWidget {
   }
 }
 
+/// 카테고리 TOP 3 막대그래프. 차트 패키지 없이 Row와 Container 너비로 직접 그린다.
 class _DiscardChart extends StatelessWidget {
   const _DiscardChart({required this.top});
 
   final List<MapEntry<IngredientCategory, int>> top;
 
+  /// 왼쪽 '1. 채소' 글자 칸, 오른쪽 '5개' 글자 칸 너비
   static const double _labelWidth = 72;
   static const double _countWidth = 48;
   static const double _barHeight = 20;
@@ -168,16 +177,18 @@ class _DiscardChart extends StatelessWidget {
       );
     }
 
+    // 막대가 쓸 수 있는 최대 너비 = 화면 너비 - 화면 여백 - 카드 안 여백 - 글자 칸 - 사이 간격
     final screenWidth = MediaQuery.of(context).size.width;
     final maxBarWidth =
         screenWidth -
-        AppSpacing.m * 2 -
-        AppSpacing.m * 2 -
+        AppSpacing.m * 2 - // 화면 좌우 여백 (AppSpacing.page)
+        AppSpacing.m * 2 - // 카드 안 좌우 여백
         _labelWidth -
         _countWidth -
-        AppSpacing.s * 2;
+        AppSpacing.s * 2; // 글자와 막대 사이 간격 2곳
     final barArea = maxBarWidth < 0 ? 0.0 : maxBarWidth;
 
+    // 1등 개수를 막대 최대 길이로 삼고, 나머지는 비율만큼 줄인다.
     final maxCount = top.first.value;
 
     return Card(
@@ -202,6 +213,7 @@ class _DiscardChart extends StatelessWidget {
     );
   }
 }
+
 
 class _BarRow extends StatelessWidget {
   const _BarRow({
