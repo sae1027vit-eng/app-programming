@@ -2,8 +2,6 @@
 
 `lib/screens` → recipe(민형), shopping · report(준환)
 
-각 폴더 안의 README.md를 먼저 확인
-
 ## Provider 적용 현황
 
 | 화면 | 담당 | 상태 |
@@ -118,3 +116,48 @@
 - 개수는 기록 줄 수가 아니라 `quantity`를 더하기
 - 보여 줄 것: 먹은 개수, 버린 개수, 낭비율, 자주 버리는 카테고리 TOP 3
 
+
+## 앱 개발 중 코드 변화 (2026-11-22 ~ 12-11)
+
+커밋 63개 기준, 날짜순
+
+### 날짜별
+
+| 날짜 | 담당 | 바뀐 것 | 주요 파일 |
+|---|---|---|---|
+| 11/22 | 새빛 | 냉장고 목록·등록·수정 화면, 재료 모델, 공통 디자인으로 앱 시작. 팀원 화면 폴더 추가 | `main.dart`, `ingredient.dart`, `fridge_list_page.dart`, `ingredient_form_page.dart`, `ingredient_store.dart`, `app_theme.dart`, `common_widgets.dart` |
+| 11/29 | 준환 | 장보기 목록과 저장소 올림 | `shopping_list.dart`, `shopping_store.dart` |
+| 11/29 | 민형 | 레시피 목록·상세 화면과 레시피 데이터 올림 | `recipe_data.dart`, `recipe_list_page.dart`, `recipe_detail_page.dart` |
+| 11/29 | 새빛 | 합치기. 장보기 구매 흐름(1개면 등록 화면, 2개 이상이면 일괄 입력), 삭제 확인·전체 선택 추가. 레시피 탭 연결 | `bulk_entry_page.dart` 추가, `shopping_list.dart`, `main.dart` |
+| 11/30 | 새빛 | Provider 도입. 냉장고 재료를 `FridgeModel` 한곳에서 관리. 탭마다 새로고침 값(`refreshToken`)을 넘기던 이전 방식 삭제. Dart 최소 버전 수정 | `fridge_model.dart` 추가, `main.dart`, `fridge_list_page.dart`, `pubspec.yaml` |
+| 12/5 | 새빛 | 재료에 먹거나 버린 날짜(`finishedAt`) 추가. 장보기가 `FridgeModel`을 읽도록 변경 | `ingredient.dart`, `ingredient_form_page.dart`, `shopping_list.dart` |
+| 12/5 | 민형 | 요리 완료 때 레시피에 적힌 개수만큼 차감. 레시피도 `FridgeModel` 사용 | `recipe_data.dart`, `recipe_list_page.dart`, `recipe_detail_page.dart` |
+| 12/6 | 민형 | 레시피 정리. 임시로 만든 `recipe_cooking_provider.dart` 삭제 (`FridgeModel`만 사용) | `recipe_data.dart`, `recipe_detail_page.dart` |
+| 12/6 | 준환 | 월간 리포트 화면 추가. 장보기 브랜치(`feature/shopping`)를 main에 합침(PR #1) | `report_page.dart`, `report_stats.dart` |
+| 12/6 | 새빛 | 합친 뒤 정리. 안 쓰는 갱신 코드 삭제 | `main.dart`, `recipe_data.dart`, `report_page.dart` |
+| 12/7 | 새빛 | 소스 카테고리 추가. 소스는 유통기한·배지 없음(`hasExpiry`), 요리해도 수량 차감 없음 | `ingredient.dart`, `fridge_list_page.dart`, `ingredient_form_page.dart`, `recipe_data.dart`, `bulk_entry_page.dart` |
+| 12/10~11 | 새빛 | 제출 정리. 주석 정리(18개 파일, 34줄 추가·190줄 삭제), 폴더별 README 정리 | `lib` 전체 |
+
+### 구조가 바뀐 곳
+
+| 부분 | 바뀐 내용 |
+|---|---|
+| 화면 갱신 | 탭 이동 때 값을 넘겨 다시 읽던 방식 → `FridgeModel` 하나를 모든 화면이 읽고, 재료가 바뀌면 `notifyListeners` |
+| 저장 | 냉장고와 장보기가 따로 쓰던 형식 → `IngredientStore` 하나(`shared_preferences`의 `ingredients` 키, JSON) |
+| 재료 | 이름·카테고리·수량·유통기한·상태 → 먹거나 버린 날짜(`finishedAt`)와 소스용 `hasExpiry` 추가 |
+| 월간 리포트 | 기록에 날짜가 없어 이번 달 집계 불가 → `finishedAt`으로 이번 달 먹음·버림 개수와 낭비율 계산 |
+| 요리 완료 | 레시피에 적힌 개수만큼 차감하고 쓴 만큼 "다 먹음" 기록. 소스는 제외 |
+
+### 지금 `lib` 구성 (16개 파일)
+
+| 폴더 | 파일 | 담당 |
+|---|---|---|
+| `lib` | `main.dart` (앱 시작, 하단 탭) | 새빛 |
+| `models` | `ingredient.dart` | 새빛 |
+| `providers` | `fridge_model.dart` | 새빛 |
+| `services` | `ingredient_store.dart` | 새빛 |
+| `theme`, `widgets` | `app_theme.dart`, `common_widgets.dart` | 새빛 |
+| `screens` | `fridge_list_page.dart`, `ingredient_form_page.dart` | 새빛 |
+| `screens/recipe` | `recipe_data.dart`, `recipe_list_page.dart`, `recipe_detail_page.dart` | 민형 |
+| `screens/shopping` | `shopping_list.dart`, `shopping_store.dart`, `bulk_entry_page.dart` | 준환 |
+| `screens/report` | `report_page.dart`, `report_stats.dart` | 준환 |
